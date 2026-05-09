@@ -1,0 +1,171 @@
+spring:
+  application:
+    name: gym-backend
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+  # Local Postgres — running directly on the host machine, not in Docker.
+  # Defaults assume you've created the database and user as documented in README.md.
+  datasource:
+    url: jdbc:postgresql://ep-aged-night-apyu6mpn.c-7.us-east-1.aws.neon.tech/neondb?sslmode=require
+    username: neondb_owner
+    password: npg_vNgPDAfo8L6R
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 20000
+
+  jpa:
+    hibernate:
+      # 'update' = let Hibernate create/extend tables to match @Entity classes.
+      # Note: only ADDS columns/tables. Won't drop, rename, or change types.
+      # For dev only — do not use in production.
+      ddl-auto: update
+    # Run data.sql AFTER Hibernate creates the schema (default order is the
+    # opposite, which would fail because tables wouldn't exist yet).
+    defer-datasource-initialization: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        jdbc.time_zone: UTC
+        format_sql: false
+        order_inserts: true
+        order_updates: true
+        jdbc.batch_size: 50
+    open-in-view: false
+
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+
+  # Auto-run src/main/resources/data.sql on startup. Idempotent (uses
+  # ON CONFLICT DO NOTHING) so it's safe across restarts.
+  sql:
+    init:
+      mode: always
+      continue-on-error: true
+
+  # Flyway disabled — schema is now managed by Hibernate ddl-auto.
+  flyway:
+    enabled: false
+
+  # Cache uses simple in-memory ConcurrentMap. No Redis needed for local dev.
+  cache:
+    type: simple
+
+  # Mail disabled by default. Set MAIL_HOST/MAIL_PORT to enable.
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:25}
+    username: ${MAIL_USER:}
+    password: ${MAIL_PASSWORD:}
+
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: ${SERVER_PORT:8080}
+  compression:
+    enabled: true
+  error:
+    include-message: always
+    include-binding-errors: always
+  forward-headers-strategy: framework
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: when-authorized
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+
+app:
+  uploads:
+    dir: ${UPLOADS_DIR:./uploads}
+  security:
+    jwt:
+      secret: ${JWT_SECRET:change-me-in-production-this-must-be-at-least-256-bits-long-for-hs256-signing}
+      access-token-expiration: 900000 # 15 minutes
+      refresh-token-expiration: 604800000 # 7 days
+      issuer: gym-saas
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:4200,http://localhost:4201}
+  stripe:
+    # Get these from the Stripe dashboard:
+    #   - api-key:         Developers → API keys → Secret key (starts with sk_test_ or sk_live_)
+    #   - publishable-key: same screen, Publishable key (starts with pk_test_ or pk_live_)
+    #   - webhook-secret:  Developers → Webhooks → your endpoint → Signing secret (starts with whsec_)
+    # Until configured, the app runs without online billing — staff can still
+    # mark invoices paid manually for cash/card-at-desk transactions.
+    api-key: ${STRIPE_API_KEY:sk_test_replace_me}
+    publishable-key: ${STRIPE_PUBLISHABLE_KEY:pk_test_replace_me}
+    webhook-secret: ${STRIPE_WEBHOOK_SECRET:whsec_replace_me}
+  super-admin:
+    email: ${SUPER_ADMIN_EMAIL:admin@gymsaas.io}
+    password: ${SUPER_ADMIN_PASSWORD:ChangeMe!2024}
+
+platform:
+  billing:
+    suspend-after-days: ${PLATFORM_SUSPEND_AFTER_DAYS:7}
+    auto-suspend-enabled: ${PLATFORM_AUTO_SUSPEND:true}
+    cron: "${PLATFORM_BILLING_CRON:0 0 2 * * *}"
+
+notifications:
+  sms:
+    provider: ${SMS_PROVIDER:mock}
+    twilio:
+      account-sid: ${TWILIO_ACCOUNT_SID:}
+      auth-token: ${TWILIO_AUTH_TOKEN:}
+      from-number: ${TWILIO_FROM_NUMBER:}
+  expiry:
+    enabled: ${EXPIRY_NOTIFICATIONS_ENABLED:true}
+    warning-days: ${EXPIRY_WARNING_DAYS:3}
+    cron: "${EXPIRY_CRON:0 0 9 * * *}"
+
+logging:
+  level:
+    com.gymsaas: ${LOG_LEVEL:INFO}
+    org.hibernate.SQL: WARN
+    org.springframework.security: INFO
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  jpa:
+    properties:
+      hibernate:
+        format_sql: true
+logging:
+  level:
+    com.gymsaas: DEBUG
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  jpa:
+    show-sql: false
+server:
+  error:
+    include-message: never
+    include-stacktrace: never

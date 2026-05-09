@@ -1,0 +1,54 @@
+{
+  "groups": [
+    {
+      "name": "app.security.jwt",
+      "type": "com.gymsaas.security.JwtProperties",
+      "sourceType": "com.gymsaas.security.JwtProperties"
+    },
+    {
+      "name": "app.stripe",
+      "type": "com.gymsaas.billing.StripeProperties",
+      "sourceType": "com.gymsaas.billing.StripeProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "app.security.jwt.access-token-expiration",
+      "type": "java.lang.Long",
+      "sourceType": "com.gymsaas.security.JwtProperties",
+      "defaultValue": 0
+    },
+    {
+      "name": "app.security.jwt.issuer",
+      "type": "java.lang.String",
+      "sourceType": "com.gymsaas.security.JwtProperties"
+    },
+    {
+      "name": "app.security.jwt.refresh-token-expiration",
+      "type": "java.lang.Long",
+      "sourceType": "com.gymsaas.security.JwtProperties",
+      "defaultValue": 0
+    },
+    {
+      "name": "app.security.jwt.secret",
+      "type": "java.lang.String",
+      "sourceType": "com.gymsaas.security.JwtProperties"
+    },
+    {
+      "name": "app.stripe.api-key",
+      "type": "java.lang.String",
+      "sourceType": "com.gymsaas.billing.StripeProperties"
+    },
+    {
+      "name": "app.stripe.publishable-key",
+      "type": "java.lang.String",
+      "sourceType": "com.gymsaas.billing.StripeProperties"
+    },
+    {
+      "name": "app.stripe.webhook-secret",
+      "type": "java.lang.String",
+      "sourceType": "com.gymsaas.billing.StripeProperties"
+    }
+  ],
+  "hints": []
+}
