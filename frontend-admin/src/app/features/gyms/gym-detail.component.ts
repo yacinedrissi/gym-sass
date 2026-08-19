@@ -6,11 +6,12 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AdminGymApi, Gym } from '@core/services/admin.api';
 import { ConfirmService } from '../../shared/dialogs/confirm.service';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-gym-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, RouterLink, MatIconModule, MatProgressSpinnerModule, TranslatePipe],
   template: `
     @if (loading()) {
       <div class="flex justify-center py-32"><mat-spinner diameter="40"></mat-spinner></div>
@@ -61,12 +62,12 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
               @if (g.status !== 'SUSPENDED') {
                 <button class="btn" (click)="suspend()">
                   <mat-icon class="text-base">pause_circle</mat-icon>
-                  <span>Suspend</span>
+                  <span>{{ 'common.suspend' | t }}</span>
                 </button>
               } @else {
                 <button class="btn btn-primary" (click)="activate()">
                   <mat-icon class="text-base">play_circle</mat-icon>
-                  <span>Reactivate</span>
+                  <span>{{ 'common.reactivate' | t }}</span>
                 </button>
               }
             </div>
@@ -137,7 +138,7 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
                 <mat-icon class="text-base">download</mat-icon>
               </button>
               <button class="btn w-full justify-between text-[var(--danger)] border-[var(--danger)]" disabled>
-                <span>Delete tenant permanently</span>
+                <span>{{ 'admin.delete_tenant' | t }}</span>
                 <mat-icon class="text-base">delete_forever</mat-icon>
               </button>
             </div>

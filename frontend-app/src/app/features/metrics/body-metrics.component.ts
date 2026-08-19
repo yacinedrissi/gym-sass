@@ -10,6 +10,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { BodyMetricApi, BodyMetric, MetricKind } from '@core/services/metric.api';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { ConfirmService } from '../../shared/dialogs/confirm.service';
 
 interface MetricChart {
@@ -61,13 +62,13 @@ const KIND_DEFAULT_UNITS: Record<MetricKind, string> = {
   imports: [CommonModule, ReactiveFormsModule,
             MatFormFieldModule, MatInputModule, MatSelectModule,
             MatDatepickerModule, MatNativeDateModule,
-            MatIconModule, MatProgressSpinnerModule],
+            MatIconModule, MatProgressSpinnerModule, TranslatePipe],
   template: `
     <div class="space-y-4">
 
       <!-- Add a reading -->
       <div class="bg-[var(--border)] p-4">
-        <p class="text-xs font-mono uppercase tracking-widest text-[var(--text-muted)] mb-2">Log a reading</p>
+        <p class="text-xs font-mono uppercase tracking-widest text-[var(--text-muted)] mb-2">{{ 'metrics.log_reading' | t }}</p>
         <form [formGroup]="form" (ngSubmit)="addReading()" class="grid grid-cols-1 md:grid-cols-5 gap-2">
           <mat-form-field appearance="outline" class="md:col-span-1">
             <mat-label>Type</mat-label>
@@ -86,7 +87,7 @@ const KIND_DEFAULT_UNITS: Record<MetricKind, string> = {
             <input matInput formControlName="unit" required>
           </mat-form-field>
           <mat-form-field appearance="outline" class="md:col-span-1">
-            <mat-label>Date</mat-label>
+            <mat-label>{{ "common.date" | t }}</mat-label>
             <input matInput [matDatepicker]="dp" formControlName="recordedOn" required>
             <mat-datepicker-toggle matIconSuffix [for]="dp"></mat-datepicker-toggle>
             <mat-datepicker #dp></mat-datepicker>
@@ -161,7 +162,7 @@ const KIND_DEFAULT_UNITS: Record<MetricKind, string> = {
           </div>
           <table class="data-table">
             <thead>
-              <tr><th>Date</th><th>Type</th><th class="text-right">Value</th><th>Unit</th><th></th></tr>
+              <tr><th>{{ "common.date" | t }}</th><th>{{ 'metrics.col.type' | t }}</th><th class="text-right">{{ 'metrics.col.value' | t }}</th><th>{{ 'metrics.col.unit' | t }}</th><th></th></tr>
             </thead>
             <tbody>
               @for (m of recent(); track m.id) {

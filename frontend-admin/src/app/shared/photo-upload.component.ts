@@ -7,6 +7,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '@env/environment';
 import { ConfirmService } from './dialogs/confirm.service';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 /**
  * Drop-in photo uploader. Use it like:
@@ -30,7 +31,7 @@ import { ConfirmService } from './dialogs/confirm.service';
 @Component({
   selector: 'app-photo-upload',
   standalone: true,
-  imports: [CommonModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, MatIconModule, MatProgressSpinnerModule, TranslatePipe],
   template: `
     <div class="photo-wrap"
          [class.photo-dragover]="dragOver()"
@@ -57,7 +58,7 @@ import { ConfirmService } from './dialogs/confirm.service';
           <span class="photo-initials">{{ initials || '?' }}</span>
           <span class="photo-empty-cta">
             <mat-icon>photo_camera</mat-icon>
-            <span>Add photo</span>
+            <span>{{ 'photo.add' | t }}</span>
           </span>
         </button>
       }

@@ -61,7 +61,7 @@ interface NavItem {
 
         <!-- Collapse toggle -->
         <button class="sidebar-collapse" (click)="collapsed.set(!collapsed())"
-                [attr.aria-label]="collapsed() ? 'Expand' : 'Collapse'">
+                [attr.aria-label]="(collapsed() ? 'common.expand' : 'common.collapse') | t">
           <mat-icon class="rtl-flip">
             {{ collapsed() ? 'chevron_right' : 'chevron_left' }}
           </mat-icon>
@@ -336,7 +336,7 @@ export class ShellComponent {
 
   user = computed(() => this.auth.user());
 
-  firstName = computed(() => this.user()?.firstName ?? 'User');
+  firstName = computed(() => this.user()?.firstName ?? this.i18n.t('common.user'));
 
   initials = computed(() => {
     const u = this.user();
@@ -344,11 +344,15 @@ export class ShellComponent {
     return ((u.firstName?.[0] ?? '') + (u.lastName?.[0] ?? '')).toUpperCase();
   });
 
+  /** Localized label for the user's most senior role. The role labels live
+   *  under role.* in the i18n bundles. */
   primaryRole = computed(() => {
+    // Read i18n.version() so this re-evaluates when the language changes.
+    this.i18n.version();
     const roles = this.user()?.roles ?? [];
     const order = ['SUPER_ADMIN', 'GYM_OWNER', 'GYM_STAFF', 'TRAINER', 'MEMBER'];
     for (const r of order) if (roles.includes(r as any)) {
-      return r.replace('_', ' ').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+      return this.i18n.t('role.' + r);
     }
     return '';
   });

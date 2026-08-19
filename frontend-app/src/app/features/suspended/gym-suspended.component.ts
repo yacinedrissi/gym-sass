@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '@core/auth/auth.service';
 import { Router } from '@angular/router';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-gym-suspended',
   standalone: true,
-  imports: [CommonModule, MatIconModule],
+  imports: [CommonModule, MatIconModule, TranslatePipe],
   template: `
     <div class="suspended-page">
       <div class="suspended-card card">
@@ -15,32 +16,29 @@ import { Router } from '@angular/router';
           <mat-icon>lock</mat-icon>
         </div>
 
-        <h1 class="suspended-title">Account suspended</h1>
-        <p class="suspended-sub">
-          This gym has been suspended due to non-payment of the platform subscription.
-          Service is paused until the outstanding balance is settled.
-        </p>
+        <h1 class="suspended-title">{{ 'suspended.title' | t }}</h1>
+        <p class="suspended-sub">{{ 'suspended.sub' | t }}</p>
 
         <div class="suspended-steps">
           <div class="suspended-step">
             <span class="step-num">1</span>
             <div>
-              <p class="step-title">Contact platform support</p>
-              <p class="step-sub">Email <a href="mailto:billing&#64;gym-saas.io">billing&#64;gym-saas.io</a> to settle the invoice.</p>
+              <p class="step-title">{{ 'suspended.step1.title' | t }}</p>
+              <p class="step-sub" [innerHTML]="'suspended.step1.sub' | t"></p>
             </div>
           </div>
           <div class="suspended-step">
             <span class="step-num">2</span>
             <div>
-              <p class="step-title">Settle the balance</p>
-              <p class="step-sub">Account reactivates within 5 minutes of payment.</p>
+              <p class="step-title">{{ 'suspended.step2.title' | t }}</p>
+              <p class="step-sub">{{ 'suspended.step2.sub' | t }}</p>
             </div>
           </div>
           <div class="suspended-step">
             <span class="step-num">3</span>
             <div>
-              <p class="step-title">Resume training</p>
-              <p class="step-sub">All your data is preserved.</p>
+              <p class="step-title">{{ 'suspended.step3.title' | t }}</p>
+              <p class="step-sub">{{ 'suspended.step3.sub' | t }}</p>
             </div>
           </div>
         </div>
@@ -49,7 +47,7 @@ import { Router } from '@angular/router';
           <p class="suspended-email">{{ email }}</p>
           <button class="btn" (click)="logout()">
             <mat-icon>logout</mat-icon>
-            <span>Sign out</span>
+            <span>{{ 'nav.logout' | t }}</span>
           </button>
         </div>
       </div>

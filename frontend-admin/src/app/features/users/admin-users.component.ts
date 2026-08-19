@@ -9,6 +9,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { debounceTime, Subject } from 'rxjs';
 import { AdminUserApi } from '@core/services/user.api';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { AdminGymApi } from '@core/services/admin.api';
 import { Page, User } from '@core/models/models';
 import { AdminUserCreateDialog } from './admin-user-create.dialog';
@@ -17,7 +18,7 @@ import { AdminUserCreateDialog } from './admin-user-create.dialog';
   selector: 'app-admin-users',
   standalone: true,
   imports: [CommonModule, FormsModule, MatIconModule, MatProgressSpinnerModule,
-            MatPaginatorModule, MatDialogModule, MatMenuModule],
+            MatPaginatorModule, MatDialogModule, MatMenuModule, TranslatePipe],
   template: `
     <div class="px-8 py-8 max-w-[1500px] mx-auto">
       <header class="flex items-end justify-between mb-6">
@@ -50,11 +51,11 @@ import { AdminUserCreateDialog } from './admin-user-create.dialog';
         <table class="tbl">
           <thead>
             <tr>
-              <th>Email</th>
-              <th>Name</th>
-              <th>Tenant</th>
-              <th>Roles</th>
-              <th>Status</th>
+              <th>{{ "common.email" | t }}</th>
+              <th>{{ "common.name" | t }}</th>
+              <th>{{ 'admin.col.tenant' | t }}</th>
+              <th>{{ "users.col.roles" | t }}</th>
+              <th>{{ "common.status" | t }}</th>
               <th></th>
             </tr>
           </thead>

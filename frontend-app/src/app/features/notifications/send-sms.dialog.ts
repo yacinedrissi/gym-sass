@@ -8,16 +8,17 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { NotificationApi } from '@core/services/notification.api';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { Member } from '@core/models/models';
 
 @Component({
   selector: 'send-sms-dialog',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, MatDialogModule,
-            MatFormFieldModule, MatInputModule, MatIconModule, MatProgressSpinnerModule],
+            MatFormFieldModule, MatInputModule, MatIconModule, MatProgressSpinnerModule, TranslatePipe],
   template: `
     <div class="bg-[var(--bg-elevated)]">
-      <h2 mat-dialog-title>SEND MESSAGE</h2>
+      <h2 mat-dialog-title>{{ 'sms.title' | t }}</h2>
 
       <div class="px-6 pt-5 pb-2 text-sm">
         <p class="font-mono">
@@ -44,18 +45,18 @@ import { Member } from '@core/models/models';
         </div>
 
         <mat-form-field appearance="outline">
-          <mat-label>Message</mat-label>
+          <mat-label>{{ "common.message" | t }}</mat-label>
           <textarea matInput formControlName="body" rows="4" maxlength="480" required></textarea>
           <mat-hint align="end">{{ form.controls.body.value.length }}/480</mat-hint>
         </mat-form-field>
 
         <div class="flex justify-end gap-3 pt-2">
-          <button type="button" mat-dialog-close class="btn">Cancel</button>
+          <button type="button" mat-dialog-close class="btn">{{ "common.cancel" | t }}</button>
           <button type="submit" class="btn btn-primary flex items-center gap-2"
                   [disabled]="form.invalid || saving() || !data.member.phone">
             @if (saving()) { <mat-spinner diameter="14"></mat-spinner> }
             <mat-icon>send</mat-icon>
-            <span>Send SMS</span>
+            <span>{{ "notifications.dialog.send_sms" | t }}</span>
           </button>
         </div>
       </form>

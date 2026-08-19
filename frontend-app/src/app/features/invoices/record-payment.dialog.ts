@@ -9,6 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { InvoiceApi } from '@core/services/invoice.api';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { Invoice, PaymentMethod } from '@core/models/models';
 
 @Component({
@@ -16,10 +17,10 @@ import { Invoice, PaymentMethod } from '@core/models/models';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, MatDialogModule,
             MatFormFieldModule, MatInputModule, MatSelectModule,
-            MatIconModule, MatProgressSpinnerModule],
+            MatIconModule, MatProgressSpinnerModule, TranslatePipe],
   template: `
     <div class="bg-[var(--bg-elevated)]">
-      <h2 mat-dialog-title>RECORD PAYMENT</h2>
+      <h2 mat-dialog-title>{{ 'record_payment.title' | t }}</h2>
 
       <div class="px-6 pt-5 pb-2 grid grid-cols-3 gap-4 text-sm">
         <div>
@@ -53,10 +54,10 @@ import { Invoice, PaymentMethod } from '@core/models/models';
         </button>
 
         <mat-form-field appearance="outline">
-          <mat-label>Method</mat-label>
+          <mat-label>{{ "invoices.payment_method" | t }}</mat-label>
           <mat-select formControlName="method" required>
             <mat-option value="CASH">Cash</mat-option>
-            <mat-option value="BANK_TRANSFER">Bank transfer</mat-option>
+            <mat-option value="BANK_TRANSFER">{{ 'payment.method.BANK_TRANSFER' | t }}</mat-option>
             <mat-option value="CARD">Card</mat-option>
             <mat-option value="CHECK">Check</mat-option>
             <mat-option value="OTHER">Other</mat-option>
@@ -69,11 +70,11 @@ import { Invoice, PaymentMethod } from '@core/models/models';
         </mat-form-field>
 
         <div class="flex justify-end gap-3 pt-2">
-          <button type="button" mat-dialog-close class="btn">Cancel</button>
+          <button type="button" mat-dialog-close class="btn">{{ "common.cancel" | t }}</button>
           <button type="submit" class="btn btn-primary flex items-center gap-2"
                   [disabled]="form.invalid || saving()">
             @if (saving()) { <mat-spinner diameter="16"></mat-spinner> }
-            <span>Record Payment</span>
+            <span>{{ 'record_payment.title' | t }}</span>
           </button>
         </div>
       </form>

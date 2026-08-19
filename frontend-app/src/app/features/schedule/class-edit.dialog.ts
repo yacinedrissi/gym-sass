@@ -9,6 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ClassApi, GymClass, DayOfWeek } from '@core/services/class.api';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { ConfirmService } from '../../shared/dialogs/confirm.service';
 
 @Component({
@@ -16,10 +17,10 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, MatDialogModule,
             MatFormFieldModule, MatInputModule, MatSelectModule,
-            MatIconModule, MatProgressSpinnerModule],
+            MatIconModule, MatProgressSpinnerModule, TranslatePipe],
   template: `
     <div class="bg-[var(--bg-elevated)]">
-      <h2 mat-dialog-title>CLASS TEMPLATE</h2>
+      <h2 mat-dialog-title>{{ 'class_edit.title' | t }}</h2>
 
       <form [formGroup]="form" (ngSubmit)="submit()">
         <mat-dialog-content>
@@ -29,7 +30,7 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Description</mat-label>
+          <mat-label>{{ "common.description" | t }}</mat-label>
           <textarea matInput formControlName="description" rows="2"></textarea>
         </mat-form-field>
 
@@ -58,7 +59,7 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
             </mat-select>
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>Start time</mat-label>
+            <mat-label>{{ 'class_edit.start_time' | t }}</mat-label>
             <input matInput type="time" formControlName="startTime" required>
           </mat-form-field>
           <mat-form-field appearance="outline">
@@ -69,7 +70,7 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
 
         <div class="dlg-grid">
           <mat-form-field appearance="outline">
-            <mat-label>Capacity</mat-label>
+            <mat-label>{{ "schedule.capacity" | t }}</mat-label>
             <input matInput type="number" formControlName="capacity" min="1" max="500" required>
           </mat-form-field>
           <mat-form-field appearance="outline">
@@ -79,7 +80,7 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
         </div>
 
         <div class="flex justify-end gap-3 pt-2">
-          <button type="button" mat-dialog-close class="btn">Cancel</button>
+          <button type="button" mat-dialog-close class="btn">{{ "common.cancel" | t }}</button>
           @if (data.gymClass) {
             <button type="button" (click)="deactivate()" class="btn" style="background:var(--text-muted);color:var(--bg-elevated)">
               Deactivate

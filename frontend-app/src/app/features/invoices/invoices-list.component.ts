@@ -8,6 +8,8 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { InvoiceApi } from '@core/services/invoice.api';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { I18nService } from '@core/i18n/i18n.service';
 import { Invoice, InvoiceStatus, Page } from '@core/models/models';
 
 @Component({
@@ -15,35 +17,35 @@ import { Invoice, InvoiceStatus, Page } from '@core/models/models';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, MatIconModule,
             MatProgressSpinnerModule, MatPaginatorModule,
-            MatSelectModule, MatFormFieldModule],
+            MatSelectModule, MatFormFieldModule, TranslatePipe],
   template: `
     <div class="p-8 max-w-[1400px] mx-auto">
 
       <header class="flex items-end justify-between mb-8">
         <div>
-          <p class="text-xs font-mono uppercase tracking-[0.25em] text-[var(--accent)] mb-2">// Billing</p>
-          <h1 class="font-bold text-5xl">INVOICES.</h1>
+          <p class="text-xs font-mono uppercase tracking-[0.25em] text-[var(--accent)] mb-2">// {{ 'invoices.section_label' | t }}</p>
+          <h1 class="font-bold text-5xl">{{ 'invoices.heading' | t }}</h1>
           <p class="text-sm font-mono text-[var(--text-muted)] mt-2">
-            {{ data()?.totalElements ?? 0 }} bills on the books
+            {{ 'invoices.count' | t:{count: data()?.totalElements ?? 0} }}
           </p>
         </div>
         <a routerLink="/invoices/new" class="btn btn-primary flex items-center gap-3">
           <mat-icon>add</mat-icon>
-          <span>New Invoice</span>
+          <span>{{ 'invoices.new' | t }}</span>
         </a>
       </header>
 
       <!-- Filter bar -->
       <div class="bg-white border border-[var(--border)] p-4 mb-1 flex flex-wrap gap-4">
         <mat-form-field appearance="outline" class="w-44">
-          <mat-label>Status</mat-label>
+          <mat-label>{{ "common.status" | t }}</mat-label>
           <mat-select [(ngModel)]="statusFilter" (selectionChange)="load()">
-            <mat-option [value]="undefined">All</mat-option>
-            <mat-option value="DRAFT">Draft</mat-option>
-            <mat-option value="OPEN">Open</mat-option>
-            <mat-option value="PARTIALLY_PAID">Partially paid</mat-option>
-            <mat-option value="PAID">Paid</mat-option>
-            <mat-option value="VOID">Void</mat-option>
+            <mat-option [value]="undefined">{{ 'common.all' | t }}</mat-option>
+            <mat-option value="DRAFT">{{ 'invoice.status.DRAFT' | t }}</mat-option>
+            <mat-option value="OPEN">{{ 'invoice.status.OPEN' | t }}</mat-option>
+            <mat-option value="PARTIALLY_PAID">{{ 'invoice.status.PARTIALLY_PAID' | t }}</mat-option>
+            <mat-option value="PAID">{{ 'invoice.status.PAID' | t }}</mat-option>
+            <mat-option value="VOID">{{ 'invoice.status.VOID' | t }}</mat-option>
           </mat-select>
         </mat-form-field>
       </div>
@@ -54,21 +56,21 @@ import { Invoice, InvoiceStatus, Page } from '@core/models/models';
         @if (page.content.length === 0) {
           <div class="bg-white border border-[var(--border)] py-20 text-center">
             <mat-icon class="text-6xl text-[var(--text-muted)] opacity-40">receipt</mat-icon>
-            <p class="mt-4 font-semibold tracking-tight text-2xl">NO INVOICES YET</p>
-            <p class="text-sm text-[var(--text-muted)] mt-2">Create your first custom bill.</p>
+            <p class="mt-4 font-semibold tracking-tight text-2xl">{{ 'invoices.empty.title' | t }}</p>
+            <p class="text-sm text-[var(--text-muted)] mt-2">{{ 'invoices.empty.body' | t }}</p>
           </div>
         } @else {
           <table class="data-table">
             <thead>
               <tr>
-                <th>Number</th>
-                <th>Billed to</th>
-                <th>Issued</th>
-                <th>Due</th>
-                <th class="text-right">Total</th>
-                <th class="text-right">Paid</th>
-                <th>Status</th>
-                <th>Source</th>
+                <th>{{ 'invoices.col.number' | t }}</th>
+                <th>{{ 'invoices.col.member' | t }}</th>
+                <th>{{ 'invoices.col.issued' | t }}</th>
+                <th>{{ 'invoices.col.due' | t }}</th>
+                <th class="text-right">{{ 'invoices.col.total' | t }}</th>
+                <th class="text-right">{{ 'invoices.col.paid' | t }}</th>
+                <th>{{ "common.status" | t }}</th>
+                <th>{{ 'invoices.col.source' | t }}</th>
               </tr>
             </thead>
             <tbody>
@@ -90,10 +92,10 @@ import { Invoice, InvoiceStatus, Page } from '@core/models/models';
                   <td class="text-xs font-mono">
                     @if (i.source === 'STRIPE_AUTO') {
                       <span class="flex items-center gap-1 text-[var(--text-muted)]">
-                        <mat-icon class="text-base">bolt</mat-icon>STRIPE
+                        <mat-icon class="text-base">bolt</mat-icon>{{ 'invoices.source.stripe' | t }}
                       </span>
                     } @else {
-                      <span class="text-[var(--text-muted)]">MANUAL</span>
+                      <span class="text-[var(--text-muted)]">{{ 'invoices.source.manual' | t }}</span>
                     }
                   </td>
                 </tr>
@@ -111,6 +113,7 @@ import { Invoice, InvoiceStatus, Page } from '@core/models/models';
 })
 export class InvoicesListComponent implements OnInit {
   private api = inject(InvoiceApi);
+  private i18n = inject(I18nService);
 
   data = signal<Page<Invoice> | null>(null);
   loading = signal(true);
@@ -138,8 +141,11 @@ export class InvoicesListComponent implements OnInit {
     return v.toFixed(2) + ' ' + c;
   }
 
+  /** Localized status label — reads i18n.version() so it re-evaluates on
+   *  language switch. */
   statusLabel(s: InvoiceStatus): string {
-    return s.replace('_', ' ');
+    this.i18n.version();
+    return this.i18n.t('invoice.status.' + s);
   }
 
   statusClass(s: InvoiceStatus): string {

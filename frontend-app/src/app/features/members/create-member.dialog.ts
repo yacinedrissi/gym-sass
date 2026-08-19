@@ -1,19 +1,20 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatDialogRef, MatDialogModule } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
-import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatNativeDateModule } from '@angular/material/core';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { MembershipPlan } from '@core/models/models';
 import { MemberApi } from '@core/services/member.api';
 import { PlanApi } from '@core/services/plan.api';
-import { MembershipPlan } from '@core/models/models';
 
 /**
  * "Add member" dialog with a friendlier UX:
@@ -36,10 +37,9 @@ import { MembershipPlan } from '@core/models/models';
     CommonModule, ReactiveFormsModule, MatDialogModule,
     MatFormFieldModule, MatInputModule, MatSelectModule,
     MatDatepickerModule, MatNativeDateModule, MatIconModule,
-    MatProgressSpinnerModule, MatCheckboxModule,
-  ],
+    MatProgressSpinnerModule, MatCheckboxModule, TranslatePipe],
   template: `
-    <h2 mat-dialog-title>New member</h2>
+    <h2 mat-dialog-title>{{ "members.dialog.new_member" | t }}</h2>
 <form [formGroup]="form" (ngSubmit)="submit()">
         <mat-dialog-content>
 
@@ -52,18 +52,18 @@ import { MembershipPlan } from '@core/models/models';
             <mat-icon>badge</mat-icon>
           </div>
           <div>
-            <h3 class="dlg-section-title">Personal info</h3>
+            <h3 class="dlg-section-title">{{ 'create_member.section.personal' | t }}</h3>
             <p class="dlg-section-sub">Required to create the membership card.</p>
           </div>
         </div>
 
         <div class="dlg-grid">
           <mat-form-field appearance="outline">
-            <mat-label>First name</mat-label>
+            <mat-label>{{ "common.first_name" | t }}</mat-label>
             <input matInput formControlName="firstName" required autocomplete="given-name">
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>Last name</mat-label>
+            <mat-label>{{ "common.last_name" | t }}</mat-label>
             <input matInput formControlName="lastName" required autocomplete="family-name">
           </mat-form-field>
 
@@ -74,12 +74,12 @@ import { MembershipPlan } from '@core/models/models';
           </mat-form-field>
 
           <mat-form-field appearance="outline">
-            <mat-label>Phone</mat-label>
+            <mat-label>{{ "common.phone" | t }}</mat-label>
             <mat-icon matIconPrefix>phone</mat-icon>
             <input matInput formControlName="phone" autocomplete="tel">
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>Date of birth</mat-label>
+            <mat-label>{{ 'create_member.dob' | t }}</mat-label>
             <input matInput [matDatepicker]="dob" formControlName="dateOfBirth">
             <mat-datepicker-toggle matIconSuffix [for]="dob"></mat-datepicker-toggle>
             <mat-datepicker #dob></mat-datepicker>
@@ -92,11 +92,11 @@ import { MembershipPlan } from '@core/models/models';
               <mat-option value="MALE">Male</mat-option>
               <mat-option value="FEMALE">Female</mat-option>
               <mat-option value="OTHER">Other</mat-option>
-              <mat-option value="PREFER_NOT_TO_SAY">Prefer not to say</mat-option>
+              <mat-option value="PREFER_NOT_TO_SAY">{{ 'create_member.gender.prefer_not' | t }}</mat-option>
             </mat-select>
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>Joined on</mat-label>
+            <mat-label>{{ 'create_member.joined' | t }}</mat-label>
             <input matInput [matDatepicker]="join" formControlName="joinedAt">
             <mat-datepicker-toggle matIconSuffix [for]="join"></mat-datepicker-toggle>
             <mat-datepicker #join></mat-datepicker>
@@ -112,15 +112,15 @@ import { MembershipPlan } from '@core/models/models';
         @if (showMore()) {
           <div class="dlg-grid more-fields">
             <mat-form-field appearance="outline" class="span-2">
-              <mat-label>Address</mat-label>
+              <mat-label>{{ "settings.gym.address" | t }}</mat-label>
               <input matInput formControlName="address" autocomplete="street-address">
             </mat-form-field>
             <mat-form-field appearance="outline">
-              <mat-label>Emergency contact name</mat-label>
+              <mat-label>{{ 'create_member.emergency_name' | t }}</mat-label>
               <input matInput formControlName="emergencyContactName">
             </mat-form-field>
             <mat-form-field appearance="outline">
-              <mat-label>Emergency phone</mat-label>
+              <mat-label>{{ 'create_member.emergency_phone' | t }}</mat-label>
               <input matInput formControlName="emergencyContactPhone">
             </mat-form-field>
           </div>
@@ -136,7 +136,7 @@ import { MembershipPlan } from '@core/models/models';
             <mat-icon>card_membership</mat-icon>
           </div>
           <div>
-            <h3 class="dlg-section-title">Choose a plan</h3>
+            <h3 class="dlg-section-title">{{ 'create_member.choose_plan' | t }}</h3>
             <p class="dlg-section-sub">Optional — skip to add the member without a subscription.</p>
           </div>
         </div>
@@ -148,8 +148,8 @@ import { MembershipPlan } from '@core/models/models';
                   (click)="selectPlan(null)">
             <mat-icon>schedule</mat-icon>
             <div>
-              <p class="plan-card-title">Skip for now</p>
-              <p class="plan-card-meta">Add a plan later</p>
+              <p class="plan-card-title">{{ 'create_member.skip_plan.title' | t }}</p>
+              <p class="plan-card-meta">{{ 'create_member.skip_plan.sub' | t }}</p>
             </div>
           </button>
 
@@ -180,7 +180,7 @@ import { MembershipPlan } from '@core/models/models';
             <label class="payment-toggle">
               <mat-checkbox formControlName="paid"></mat-checkbox>
               <div>
-                <p class="payment-toggle-title">Mark as paid now</p>
+                <p class="payment-toggle-title">{{ 'common.mark_paid_now' | t }}</p>
                 <p class="payment-toggle-sub">
                   @if (form.value.paid) {
                     Invoice will be created and marked PAID immediately.
@@ -193,7 +193,7 @@ import { MembershipPlan } from '@core/models/models';
 
             @if (form.value.paid) {
               <mat-form-field appearance="outline" class="payment-method-field">
-                <mat-label>Payment method</mat-label>
+                <mat-label>{{ 'common.payment_method' | t }}</mat-label>
                 <mat-select formControlName="paymentMethod">
                   <mat-option value="CASH">
                     <mat-icon class="payment-method-icon">payments</mat-icon> Cash
@@ -216,7 +216,7 @@ import { MembershipPlan } from '@core/models/models';
 
         </mat-dialog-content>
           <mat-dialog-actions align="end">
-      <button type="button" mat-dialog-close class="btn">Cancel</button>
+      <button type="button" mat-dialog-close class="btn">{{ "common.cancel" | t }}</button>
       <button type="button" class="btn btn-primary btn-lg"
               (click)="submit()" [disabled]="form.invalid || saving()">
         @if (saving()) {
@@ -433,6 +433,7 @@ export class CreateMemberDialog implements OnInit {
   });
 
   selectedPlan = computed(() => {
+
     const id = this.form.controls.planId.value;
     return id ? this.plans().find(p => p.id === id) ?? null : null;
   });
@@ -492,5 +493,5 @@ export class CreateMemberDialog implements OnInit {
 }
 
 function toIso(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }

@@ -9,6 +9,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { PlanApi, PlanWithStats } from '@core/services/plan.api';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { I18nService } from '@core/i18n/i18n.service';
 
 interface PlanDialogData {
   /** When set, edit mode; null = create mode. */
@@ -32,41 +34,41 @@ interface PlanDialogData {
   imports: [
     CommonModule, ReactiveFormsModule, MatDialogModule,
     MatFormFieldModule, MatInputModule, MatSelectModule,
-    MatIconModule, MatProgressSpinnerModule,
+    MatIconModule, MatProgressSpinnerModule, TranslatePipe,
   ],
   template: `
-    <h2 mat-dialog-title>{{ data.plan ? 'Edit plan' : 'New plan' }}</h2>
+    <h2 mat-dialog-title>{{ (data.plan ? 'plans.dialog.edit' : 'plans.dialog.new') | t }}</h2>
 <form [formGroup]="form" (ngSubmit)="submit()">
         <mat-dialog-content>
 
       <!-- Identity -->
       <section class="dlg-section">
-        <h3 class="dlg-section-title">Plan details</h3>
+        <h3 class="dlg-section-title">{{ 'plans.dialog.section.details' | t }}</h3>
 
         <mat-form-field appearance="outline">
-          <mat-label>Name</mat-label>
+          <mat-label>{{ 'plans.dialog.name' | t }}</mat-label>
           <input matInput formControlName="name" required maxlength="100">
-          <mat-hint>e.g. "Monthly Standard", "3 Months", "Annual Pro"</mat-hint>
+          <mat-hint>{{ 'plans.dialog.name.hint' | t }}</mat-hint>
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Description (optional)</mat-label>
+          <mat-label>{{ 'plans.dialog.description' | t }}</mat-label>
           <textarea matInput formControlName="description" rows="2" maxlength="500"></textarea>
         </mat-form-field>
       </section>
 
       <!-- Pricing -->
       <section class="dlg-section">
-        <h3 class="dlg-section-title">Pricing</h3>
+        <h3 class="dlg-section-title">{{ 'plans.dialog.section.pricing' | t }}</h3>
 
         <div class="dlg-grid">
           <mat-form-field appearance="outline">
-            <mat-label>Price</mat-label>
+            <mat-label>{{ 'plans.dialog.price' | t }}</mat-label>
             <input matInput type="number" formControlName="price" required min="0" step="0.01">
           </mat-form-field>
 
           <mat-form-field appearance="outline">
-            <mat-label>Currency</mat-label>
+            <mat-label>{{ 'common.currency' | t }}</mat-label>
             <mat-select formControlName="currency" required>
               <mat-option value="MAD">MAD — Moroccan Dirham</mat-option>
               <mat-option value="USD">USD — US Dollar</mat-option>
@@ -76,39 +78,38 @@ interface PlanDialogData {
           </mat-form-field>
 
           <mat-form-field appearance="outline">
-            <mat-label>Period length</mat-label>
+            <mat-label>{{ 'plans.dialog.period_length' | t }}</mat-label>
             <input matInput type="number" formControlName="intervalCount" required min="1" max="365">
           </mat-form-field>
 
           <mat-form-field appearance="outline">
-            <mat-label>Period unit</mat-label>
+            <mat-label>{{ 'plans.dialog.period_unit' | t }}</mat-label>
             <mat-select formControlName="billingInterval" required>
-              <mat-option value="DAY">Day(s)</mat-option>
-              <mat-option value="WEEK">Week(s)</mat-option>
-              <mat-option value="MONTH">Month(s)</mat-option>
-              <mat-option value="YEAR">Year(s)</mat-option>
+              <mat-option value="DAY">{{ 'plans.dialog.unit.day' | t }}</mat-option>
+              <mat-option value="WEEK">{{ 'plans.dialog.unit.week' | t }}</mat-option>
+              <mat-option value="MONTH">{{ 'plans.dialog.unit.month' | t }}</mat-option>
+              <mat-option value="YEAR">{{ 'plans.dialog.unit.year' | t }}</mat-option>
             </mat-select>
           </mat-form-field>
 
           <mat-form-field appearance="outline" class="span-2">
-            <mat-label>Free trial (days, optional)</mat-label>
+            <mat-label>{{ 'plans.dialog.trial_days' | t }}</mat-label>
             <input matInput type="number" formControlName="trialDays" min="0" max="365">
-            <mat-hint>0 = no free trial. Only applies to Stripe-billed subscriptions.</mat-hint>
+            <mat-hint>{{ 'plans.dialog.trial_hint' | t }}</mat-hint>
           </mat-form-field>
         </div>
 
         <!-- Live summary card -->
         <div class="summary-card">
-          <p class="summary-label">Members will be billed</p>
+          <p class="summary-label">{{ 'plans.dialog.summary_label' | t }}</p>
           <p class="summary-amount">
             <span class="summary-price">{{ form.value.price || 0 }}</span>
             <span class="summary-currency">{{ form.value.currency }}</span>
           </p>
           <p class="summary-period">
-            every {{ form.value.intervalCount || 1 }}
-            {{ intervalLabel() }}
+            {{ 'plans.every_period' | t:{count: form.value.intervalCount || 1, unit: intervalLabel()} }}
             @if ((form.value.trialDays || 0) > 0) {
-              · {{ form.value.trialDays }}-day free trial
+              · {{ 'plans.trial_days' | t:{days: form.value.trialDays ?? 0} }}
             }
           </p>
         </div>
@@ -118,25 +119,22 @@ interface PlanDialogData {
         <div class="warn-banner">
           <mat-icon>info</mat-icon>
           <div>
-            <p class="warn-title">{{ data.plan.activeSubscriptions }} active subscriber(s) on this plan</p>
-            <p class="warn-body">
-              Their existing subscriptions keep working at the old price. New
-              sign-ups (and Stripe renewals) will use the new price.
-            </p>
+            <p class="warn-title">{{ 'plans.dialog.warn_subs_title' | t:{count: data.plan.activeSubscriptions} }}</p>
+            <p class="warn-body">{{ 'plans.dialog.warn_subs_body' | t }}</p>
           </div>
         </div>
       }
     </mat-dialog-content>
 
     <mat-dialog-actions align="end">
-      <button type="button" mat-dialog-close class="btn">Cancel</button>
+      <button type="button" mat-dialog-close class="btn">{{ 'common.cancel' | t }}</button>
       <button type="submit" class="btn btn-primary btn-lg" [disabled]="form.invalid || saving()">
         @if (saving()) {
           <mat-spinner diameter="14"></mat-spinner>
-          <span>Saving…</span>
+          <span>{{ 'plans.dialog.saving' | t }}</span>
         } @else {
           <mat-icon>check</mat-icon>
-          <span>{{ data.plan ? 'Save changes' : 'Create plan' }}</span>
+          <span>{{ (data.plan ? 'plans.dialog.save_btn' : 'plans.dialog.create_btn') | t }}</span>
         }
       </button>
     </mat-dialog-actions>
@@ -190,6 +188,7 @@ export class PlanDialog {
   private api = inject(PlanApi);
   private ref = inject(MatDialogRef<PlanDialog>);
   private snack = inject(MatSnackBar);
+  private i18n = inject(I18nService);
 
   saving = signal(false);
 
@@ -220,9 +219,10 @@ export class PlanDialog {
   }
 
   intervalLabel(): string {
-    const n = this.form.value.intervalCount || 1;
+    // Pull localized period unit from translations rather than hardcoding 's'
+    // suffix. EN: month/months. FR: mois (invariant). AR: شهر/أشهر.
     const unit = (this.form.value.billingInterval ?? 'MONTH').toLowerCase();
-    return n === 1 ? unit : `${unit}s`;
+    return this.i18n.t(`plans.dialog.unit.${unit}`);
   }
 
   submit(): void {
@@ -246,14 +246,16 @@ export class PlanDialog {
     obs.subscribe({
       next: () => {
         this.saving.set(false);
-        this.snack.open(this.data.plan ? 'Plan updated.' : 'Plan created.',
-                        'OK', { duration: 2000 });
+        this.snack.open(
+          this.i18n.t(this.data.plan ? 'plans.snackbar.updated' : 'plans.snackbar.created'),
+          this.i18n.t('common.ok'), { duration: 2000 });
         this.ref.close(true);
       },
       error: (err) => {
         this.saving.set(false);
-        this.snack.open(err?.error?.detail || err?.error?.message || 'Could not save plan.',
-                        'OK', { duration: 4000 });
+        this.snack.open(
+          err?.error?.detail || err?.error?.message || this.i18n.t('plans.snackbar.save_failed'),
+          this.i18n.t('common.ok'), { duration: 4000 });
       },
     });
   }

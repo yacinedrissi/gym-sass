@@ -124,9 +124,9 @@ import { TranslatePipe } from '@core/i18n/translate.pipe';
                     <p class="upcoming-time">{{ formatDateTime(b.startsAt!) }}</p>
                   </div>
                   @if (b.status === 'WAITLISTED') {
-                    <span class="pill pill-warning">Waitlist</span>
+                    <span class="pill pill-warning">{{ 'portal.waitlist' | t }}</span>
                   } @else {
-                    <span class="pill pill-success">Confirmed</span>
+                    <span class="pill pill-success">{{ 'portal.confirmed' | t }}</span>
                   }
                 </div>
               }

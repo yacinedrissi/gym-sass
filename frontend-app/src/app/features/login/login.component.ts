@@ -1,11 +1,12 @@
-import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router } from '@angular/router';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '@core/auth/auth.service';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { I18nService } from '@core/i18n/i18n.service';
 import { SettingsMenuComponent } from '@core/theme/settings-menu.component';
 
 @Component({
@@ -76,7 +77,7 @@ import { SettingsMenuComponent } from '@core/theme/settings-menu.component';
                   type="button"
                   class="input-trailing"
                   (click)="togglePassword()"
-                  [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'">
+                  [attr.aria-label]="(showPassword() ? 'login.hide_password' : 'login.show_password') | t">
                   <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
                 </button>
               </div>
@@ -106,11 +107,11 @@ import { SettingsMenuComponent } from '@core/theme/settings-menu.component';
             <p class="login-demo-label">{{ 'login.demo_hint' | t }}</p>
             <div class="login-demo-rows">
               <button type="button" class="login-demo-row" (click)="fillDemo('owner@iron-forge.demo')">
-                <span class="login-demo-tag">Staff</span>
+                <span class="login-demo-tag">{{ 'login.demo.staff' | t }}</span>
                 <span class="login-demo-email">owner&#64;iron-forge.demo</span>
               </button>
               <button type="button" class="login-demo-row" (click)="fillDemo('member@iron-forge.demo')">
-                <span class="login-demo-tag">Member</span>
+                <span class="login-demo-tag">{{ 'login.demo.member' | t }}</span>
                 <span class="login-demo-email">member&#64;iron-forge.demo</span>
               </button>
             </div>
@@ -267,6 +268,7 @@ export class LoginComponent {
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
   private router = inject(Router);
+  private i18n = inject(I18nService);
 
   loading = signal(false);
   errorMsg = signal<string | null>(null);
@@ -296,11 +298,12 @@ export class LoginComponent {
       error: (err) => {
         this.loading.set(false);
         const status = err?.status;
-        // Translation keys handled by parent render via the | t pipe in the template,
-        // but here we set raw text since the error messages can be dynamic.
-        if (status === 401) this.errorMsg.set('Invalid email or password');
-        else if (status === 423) this.errorMsg.set('Account locked. Try again in 15 minutes');
-        else this.errorMsg.set(err?.error?.detail || 'Could not sign you in');
+        // Translated via the i18n service since these are dynamic. The
+        // server-provided detail (when present) is shown verbatim because
+        // it's already localized server-side via Accept-Language.
+        if (status === 401) this.errorMsg.set(this.i18n.t('login.error_invalid'));
+        else if (status === 423) this.errorMsg.set(this.i18n.t('login.error_locked'));
+        else this.errorMsg.set(err?.error?.detail || this.i18n.t('login.error_generic'));
       },
     });
   }

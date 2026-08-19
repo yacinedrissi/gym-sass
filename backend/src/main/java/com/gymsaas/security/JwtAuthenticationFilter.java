@@ -49,8 +49,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         TenantContext.setTenantId(principal.tenantId());
                     }
                 }
+            } catch (io.jsonwebtoken.ExpiredJwtException ex) {
+                // Common case — frontend interceptor will catch the 401 and
+                // try the refresh endpoint. Logging at debug to avoid noise.
+                log.debug("JWT expired at {}: {}", ex.getClaims().getExpiration(), ex.getMessage());
+                SecurityContextHolder.clearContext();
             } catch (JwtException ex) {
-                log.debug("JWT parsing failed: {}", ex.getMessage());
+                // Malformed / wrong signature — more interesting; could be tampering
+                log.warn("JWT invalid: {}", ex.getMessage());
                 SecurityContextHolder.clearContext();
             }
         }

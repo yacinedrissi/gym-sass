@@ -9,11 +9,12 @@ import { MemberApi } from '@core/services/member.api';
 import { Member } from '@core/models/models';
 import { AuthService } from '@core/auth/auth.service';
 import { ConfirmService } from '../../shared/dialogs/confirm.service';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 @Component({
   selector: 'session-detail-dialog',
   standalone: true,
-  imports: [CommonModule, MatDialogModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, MatDialogModule, MatIconModule, MatProgressSpinnerModule, TranslatePipe],
   template: `
     <h2 mat-dialog-title class="session-title"
         [style.background]="data.session.colorHex">
@@ -42,7 +43,7 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
             <button class="btn text-xs" style="background:var(--accent);color:var(--bg-elevated)"
                     (click)="cancelSession()">
               <mat-icon class="text-base">block</mat-icon>
-              <span class="ml-1">Cancel session</span>
+              <span class="ml-1">{{ 'schedule.cancel_session' | t }}</span>
             </button>
           }
         </div>
@@ -94,7 +95,7 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
     </mat-dialog-content>
 
     <mat-dialog-actions align="end">
-      <button mat-dialog-close class="btn">Close</button>
+      <button mat-dialog-close class="btn">{{ 'common.close' | t }}</button>
     </mat-dialog-actions>
   `,
   styles: [`

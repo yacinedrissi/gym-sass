@@ -10,6 +10,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { Page } from '@core/models/models';
 import { AdminGymApi, Gym } from '@core/services/admin.api';
 import { PlatformBillingApi, PlatformInvoice, PlatformInvoiceStatus } from '@core/services/platform-billing.api';
@@ -21,7 +22,7 @@ import { IssueInvoiceDialog } from './issue-invoice.dialog';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, MatIconModule, MatProgressSpinnerModule,
     MatPaginatorModule, MatSelectModule, MatFormFieldModule,
-    MatDialogModule, MatMenuModule],
+    MatDialogModule, MatMenuModule, TranslatePipe],
   template: `
     <div class="px-8 py-8 max-w-[1500px] mx-auto">
       <header class="flex items-end justify-between mb-6">
@@ -68,11 +69,11 @@ import { IssueInvoiceDialog } from './issue-invoice.dialog';
           <table class="tbl">
             <thead>
               <tr>
-                <th>Gym</th>
-                <th>Status</th>
+                <th>{{ 'admin.col.gym' | t }}</th>
+                <th>{{ "common.status" | t }}</th>
                 <th class="text-right">Monthly fee</th>
-                <th>Last payment</th>
-                <th>Next due</th>
+                <th>{{ 'admin.col.last_payment' | t }}</th>
+                <th>{{ 'admin.col.next_due' | t }}</th>
                 <th class="text-right">Days late</th>
                 <th></th>
               </tr>
@@ -104,7 +105,7 @@ import { IssueInvoiceDialog } from './issue-invoice.dialog';
                     </button>
                     <mat-menu #m="matMenu" xPosition="before">
                       <button mat-menu-item (click)="issueFor(g)">
-                        <mat-icon>receipt</mat-icon><span>Issue invoice</span>
+                        <mat-icon>receipt</mat-icon><span>{{ 'admin.issue_invoice' | t }}</span>
                       </button>
                     </mat-menu>
                   </td>
@@ -142,13 +143,13 @@ import { IssueInvoiceDialog } from './issue-invoice.dialog';
             <table class="tbl">
               <thead>
                 <tr>
-                  <th>Number</th>
-                  <th>Gym</th>
-                  <th>Period</th>
-                  <th>Issued</th>
-                  <th>Due</th>
+                  <th>{{ 'invoices.col.number' | t }}</th>
+                  <th>{{ 'admin.col.gym' | t }}</th>
+                  <th>{{ 'admin.col.period' | t }}</th>
+                  <th>{{ 'invoices.col.issued' | t }}</th>
+                  <th>{{ 'invoices.col.due' | t }}</th>
                   <th class="text-right">Amount</th>
-                  <th>Status</th>
+                  <th>{{ "common.status" | t }}</th>
                   <th></th>
                 </tr>
               </thead>

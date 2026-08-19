@@ -10,6 +10,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { UserApi } from '@core/services/user.api';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { Role, User } from '@core/models/models';
 import { AuthService } from '@core/auth/auth.service';
 
@@ -19,8 +20,7 @@ import { AuthService } from '@core/auth/auth.service';
   imports: [
     CommonModule, ReactiveFormsModule, MatDialogModule,
     MatFormFieldModule, MatInputModule, MatSelectModule, MatCheckboxModule,
-    MatIconModule, MatProgressSpinnerModule,
-  ],
+    MatIconModule, MatProgressSpinnerModule, TranslatePipe],
   template: `
     <div class="bg-[var(--bg-elevated)]">
       <h2 mat-dialog-title>{{ data.user ? 'EDIT USER' : 'NEW USER' }}</h2>
@@ -29,38 +29,38 @@ import { AuthService } from '@core/auth/auth.service';
         <mat-dialog-content>
         <div class="dlg-grid">
           <mat-form-field appearance="outline">
-            <mat-label>First name</mat-label>
+            <mat-label>{{ "common.first_name" | t }}</mat-label>
             <input matInput formControlName="firstName" required>
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>Last name</mat-label>
+            <mat-label>{{ "common.last_name" | t }}</mat-label>
             <input matInput formControlName="lastName" required>
           </mat-form-field>
         </div>
 
         <mat-form-field appearance="outline">
-          <mat-label>Email</mat-label>
+          <mat-label>{{ "common.email" | t }}</mat-label>
           <input matInput type="email" formControlName="email" required [readonly]="!!data.user">
           @if (data.user) {
-            <mat-hint>Email cannot be changed after creation</mat-hint>
+            <mat-hint>{{ "users.dialog.email_locked" | t }}</mat-hint>
           }
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Phone</mat-label>
+          <mat-label>{{ "common.phone" | t }}</mat-label>
           <input matInput formControlName="phone">
         </mat-form-field>
 
         @if (!data.user) {
           <mat-form-field appearance="outline">
-            <mat-label>Initial password</mat-label>
+            <mat-label>{{ "users.dialog.initial_password" | t }}</mat-label>
             <input matInput type="text" formControlName="password" required>
             <mat-hint>Min 8 characters. User can change later.</mat-hint>
           </mat-form-field>
         }
 
         <mat-form-field appearance="outline">
-          <mat-label>Roles</mat-label>
+          <mat-label>{{ "users.col.roles" | t }}</mat-label>
           <mat-select formControlName="roles" multiple required>
             @for (r of availableRoles; track r) {
               <mat-option [value]="r">{{ r.replace('_', ' ') }}</mat-option>
@@ -76,7 +76,7 @@ import { AuthService } from '@core/auth/auth.service';
         }
 
         <div class="flex justify-end gap-3 pt-2">
-          <button type="button" mat-dialog-close class="btn">Cancel</button>
+          <button type="button" mat-dialog-close class="btn">{{ "common.cancel" | t }}</button>
           <button type="submit" class="btn btn-primary flex items-center gap-2"
                   [disabled]="form.invalid || saving()">
             @if (saving()) { <mat-spinner diameter="16"></mat-spinner> }

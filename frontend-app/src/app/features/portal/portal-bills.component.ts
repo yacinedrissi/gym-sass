@@ -7,11 +7,12 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MeApi } from '@core/services/me.api';
 import { InvoiceApi } from '@core/services/invoice.api';
 import { Invoice } from '@core/models/models';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-portal-bills',
   standalone: true,
-  imports: [CommonModule, RouterLink, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, RouterLink, MatIconModule, MatProgressSpinnerModule, TranslatePipe],
   template: `
     <div class="max-w-4xl mx-auto p-6">
       <header class="mb-6">
@@ -45,7 +46,7 @@ import { Invoice } from '@core/models/models';
             <p class="text-[10px] font-mono text-[var(--text-muted)]">{{ currency() }}</p>
           </div>
           <div class="bg-white border border-[var(--border)] p-4">
-            <p class="text-[10px] font-mono uppercase tracking-widest text-[var(--text-muted)]">Lifetime paid</p>
+            <p class="text-[10px] font-mono uppercase tracking-widest text-[var(--text-muted)]">{{ 'portal.lifetime_paid' | t }}</p>
             <p class="font-semibold tracking-tight text-3xl mt-1">{{ paidTotal().toFixed(0) }}</p>
             <p class="text-[10px] font-mono text-[var(--text-muted)]">{{ currency() }}</p>
           </div>
@@ -85,7 +86,7 @@ import { Invoice } from '@core/models/models';
                 <a class="btn btn-primary text-xs flex items-center gap-1"
                    [routerLink]="['/portal/bills', i.id, 'pay']">
                   <mat-icon class="text-base">credit_card</mat-icon>
-                  <span>Pay online</span>
+                  <span>{{ 'portal.pay_online' | t }}</span>
                 </a>
               }
             </div>

@@ -9,6 +9,8 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { debounceTime, Subject } from 'rxjs';
 import { UserApi } from '@core/services/user.api';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { I18nService } from '@core/i18n/i18n.service';
 import { Page, Role, User } from '@core/models/models';
 import { AuthService } from '@core/auth/auth.service';
 import { UserEditDialog } from './user-edit.dialog';
@@ -18,21 +20,21 @@ import { ResetPasswordDialog } from './reset-password.dialog';
   selector: 'app-users-list',
   standalone: true,
   imports: [CommonModule, FormsModule, MatIconModule, MatProgressSpinnerModule,
-            MatPaginatorModule, MatDialogModule, MatMenuModule],
+            MatPaginatorModule, MatDialogModule, MatMenuModule, TranslatePipe],
   template: `
     <div class="p-8 max-w-[1400px] mx-auto">
 
       <header class="flex items-end justify-between mb-8">
         <div>
-          <p class="text-xs font-mono uppercase tracking-[0.25em] text-[var(--accent)] mb-2">// Access Control</p>
-          <h1 class="font-bold text-5xl">USERS & STAFF.</h1>
+          <p class="text-xs font-mono uppercase tracking-[0.25em] text-[var(--accent)] mb-2">// {{ 'users.section_label' | t }}</p>
+          <h1 class="font-bold text-5xl">{{ 'users.heading' | t }}</h1>
           <p class="text-sm font-mono text-[var(--text-muted)] mt-2">
-            {{ data()?.totalElements ?? 0 }} accounts in this gym
+            {{ 'users.count' | t:{count: data()?.totalElements ?? 0} }}
           </p>
         </div>
         <button class="btn btn-primary flex items-center gap-3" (click)="openCreate()">
           <mat-icon>person_add</mat-icon>
-          <span>New User</span>
+          <span>{{ "users.new_user" | t }}</span>
         </button>
       </header>
 
@@ -43,10 +45,11 @@ import { ResetPasswordDialog } from './reset-password.dialog';
           type="text"
           [ngModel]="search()"
           (ngModelChange)="onSearch($event)"
-          placeholder="Search by name or email..."
+          [placeholder]="'users.search' | t"
           class="flex-1 px-4 py-4 outline-none bg-transparent text-sm font-mono">
         @if (search()) {
-          <button (click)="clearSearch()" class="px-4 text-[var(--text-muted)] hover:text-[var(--accent)]">
+          <button (click)="clearSearch()" class="px-4 text-[var(--text-muted)] hover:text-[var(--accent)]"
+                  [attr.aria-label]="'common.close' | t">
             <mat-icon>close</mat-icon>
           </button>
         }
@@ -58,17 +61,17 @@ import { ResetPasswordDialog } from './reset-password.dialog';
         @if (page.content.length === 0) {
           <div class="bg-white border border-[var(--border)] py-20 text-center">
             <mat-icon class="text-6xl text-[var(--text-muted)] opacity-40">person_off</mat-icon>
-            <p class="mt-4 font-semibold tracking-tight text-2xl">NO USERS YET</p>
+            <p class="mt-4 font-semibold tracking-tight text-2xl">{{ 'users.empty.heading' | t }}</p>
           </div>
         } @else {
           <table class="data-table">
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Roles</th>
-                <th>Last login</th>
-                <th>Status</th>
+                <th>{{ "common.name" | t }}</th>
+                <th>{{ "common.email" | t }}</th>
+                <th>{{ "users.col.roles" | t }}</th>
+                <th>{{ "users.col.last_login" | t }}</th>
+                <th>{{ "common.status" | t }}</th>
                 <th></th>
               </tr>
             </thead>
@@ -83,7 +86,7 @@ import { ResetPasswordDialog } from './reset-password.dialog';
                       <div>
                         <div>{{ u.firstName }} {{ u.lastName }}</div>
                         @if (u.id === me()?.id) {
-                          <div class="text-[10px] font-mono uppercase tracking-widest text-[var(--accent)]">YOU</div>
+                          <div class="text-[10px] font-mono uppercase tracking-widest text-[var(--accent)]">{{ 'common.you' | t }}</div>
                         }
                       </div>
                     </div>
@@ -92,16 +95,16 @@ import { ResetPasswordDialog } from './reset-password.dialog';
                   <td>
                     <div class="flex flex-wrap gap-1">
                       @for (r of u.roles; track r) {
-                        <span class="pill" [ngClass]="roleClass(r)">{{ r.replace('_', ' ') }}</span>
+                        <span class="pill" [ngClass]="roleClass(r)">{{ ('role.' + r) | t }}</span>
                       }
                     </div>
                   </td>
                   <td class="font-mono text-xs">{{ u.lastLoginAt ? formatDate(u.lastLoginAt) : '—' }}</td>
                   <td>
                     @if (u.enabled) {
-                      <span class="pill pill-active">ENABLED</span>
+                      <span class="pill pill-active">{{ 'users.status.enabled' | t }}</span>
                     } @else {
-                      <span class="pill pill-suspended">DISABLED</span>
+                      <span class="pill pill-suspended">{{ 'users.status.disabled' | t }}</span>
                     }
                   </td>
                   <td class="text-right">
@@ -110,19 +113,19 @@ import { ResetPasswordDialog } from './reset-password.dialog';
                     </button>
                     <mat-menu #m="matMenu" xPosition="before">
                       <button mat-menu-item (click)="edit(u)">
-                        <mat-icon>edit</mat-icon><span>Edit</span>
+                        <mat-icon>edit</mat-icon><span>{{ "common.edit" | t }}</span>
                       </button>
                       <button mat-menu-item (click)="resetPassword(u)">
-                        <mat-icon>vpn_key</mat-icon><span>Reset password</span>
+                        <mat-icon>vpn_key</mat-icon><span>{{ "users.action.reset_password" | t }}</span>
                       </button>
                       @if (u.id !== me()?.id) {
                         @if (u.enabled) {
                           <button mat-menu-item (click)="toggle(u)">
-                            <mat-icon>block</mat-icon><span>Disable</span>
+                            <mat-icon>block</mat-icon><span>{{ "common.disable" | t }}</span>
                           </button>
                         } @else {
                           <button mat-menu-item (click)="toggle(u)">
-                            <mat-icon>check_circle</mat-icon><span>Enable</span>
+                            <mat-icon>check_circle</mat-icon><span>{{ "common.enable" | t }}</span>
                           </button>
                         }
                       }
@@ -146,6 +149,7 @@ export class UsersListComponent implements OnInit {
   private dialog = inject(MatDialog);
   private snack = inject(MatSnackBar);
   private auth = inject(AuthService);
+  private i18n = inject(I18nService);
 
   data = signal<Page<User> | null>(null);
   loading = signal(true);
@@ -190,7 +194,8 @@ export class UsersListComponent implements OnInit {
 
   toggle(u: User): void {
     this.api.update(u.id, { enabled: !u.enabled }).subscribe(() => {
-      this.snack.open(u.enabled ? 'User disabled.' : 'User enabled.', 'OK', { duration: 2500 });
+      const msg = u.enabled ? this.i18n.t('users.toast.disabled') : this.i18n.t('users.toast.enabled');
+      this.snack.open(msg, this.i18n.t('common.ok'), { duration: 2500 });
       this.load();
     });
   }

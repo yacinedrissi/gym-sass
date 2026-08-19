@@ -4,12 +4,13 @@ import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AdminGymApi, AdminStatsApi, Gym, PlatformStats } from '@core/services/admin.api';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { Page } from '@core/models/models';
 
 @Component({
   selector: 'app-overview',
   standalone: true,
-  imports: [CommonModule, RouterLink, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, RouterLink, MatIconModule, MatProgressSpinnerModule, TranslatePipe],
   template: `
     <div class="p-8">
 
@@ -120,7 +121,7 @@ import { Page } from '@core/models/models';
             } @else {
               <table class="tbl">
                 <thead>
-                  <tr><th>Name</th><th>Slug</th><th>Location</th><th>Plan</th><th>Status</th></tr>
+                  <tr><th>{{ "common.name" | t }}</th><th>{{ 'admin.col.slug' | t }}</th><th>{{ 'admin.col.location' | t }}</th><th>{{ 'admin.col.plan' | t }}</th><th>{{ "common.status" | t }}</th></tr>
                 </thead>
                 <tbody>
                   @for (g of recent(); track g.id) {

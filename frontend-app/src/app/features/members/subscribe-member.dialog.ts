@@ -12,6 +12,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MemberApi } from '@core/services/member.api';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { PlanApi } from '@core/services/plan.api';
 import { Member, MembershipPlan } from '@core/models/models';
 
@@ -22,15 +23,14 @@ import { Member, MembershipPlan } from '@core/models/models';
     CommonModule, ReactiveFormsModule, MatDialogModule,
     MatFormFieldModule, MatInputModule, MatSelectModule,
     MatDatepickerModule, MatNativeDateModule, MatIconModule,
-    MatProgressSpinnerModule, MatCheckboxModule,
-  ],
+    MatProgressSpinnerModule, MatCheckboxModule, TranslatePipe],
   template: `
-    <h2 mat-dialog-title>Assign plan</h2>
+    <h2 mat-dialog-title>{{ 'subscribe.title' | t }}</h2>
 <form [formGroup]="form" (ngSubmit)="submit()">
         <mat-dialog-content>
 
       <section class="dlg-section">
-        <h3 class="dlg-section-title">Pick a plan</h3>
+        <h3 class="dlg-section-title">{{ 'subscribe.pick_plan' | t }}</h3>
         <div class="plan-grid">
           @for (p of plans(); track p.id) {
             <button type="button" class="plan-card"
@@ -57,7 +57,7 @@ import { Member, MembershipPlan } from '@core/models/models';
       <section class="dlg-section">
         <h3 class="dlg-section-title">When does it start?</h3>
         <mat-form-field appearance="outline">
-          <mat-label>Start date</mat-label>
+          <mat-label>{{ 'common.start_date' | t }}</mat-label>
           <input matInput [matDatepicker]="dp" formControlName="startDate">
           <mat-datepicker-toggle matIconSuffix [for]="dp"></mat-datepicker-toggle>
           <mat-datepicker #dp></mat-datepicker>
@@ -67,12 +67,12 @@ import { Member, MembershipPlan } from '@core/models/models';
 
       @if (selectedPlan()) {
         <section class="dlg-section">
-          <h3 class="dlg-section-title">Payment</h3>
+          <h3 class="dlg-section-title">{{ 'subscribe.payment' | t }}</h3>
           <div class="payment-row">
             <label class="payment-toggle">
               <mat-checkbox formControlName="paid"></mat-checkbox>
               <div>
-                <p class="payment-toggle-title">Mark as paid now</p>
+                <p class="payment-toggle-title">{{ 'common.mark_paid_now' | t }}</p>
                 <p class="payment-toggle-sub">
                   @if (form.value.paid) {
                     Total to charge: <strong>{{ selectedPlan()?.price }} {{ selectedPlan()?.currency }}</strong>
@@ -84,11 +84,11 @@ import { Member, MembershipPlan } from '@core/models/models';
             </label>
             @if (form.value.paid) {
               <mat-form-field appearance="outline">
-                <mat-label>Payment method</mat-label>
+                <mat-label>{{ 'common.payment_method' | t }}</mat-label>
                 <mat-select formControlName="paymentMethod">
                   <mat-option value="CASH">Cash</mat-option>
                   <mat-option value="CARD">Card</mat-option>
-                  <mat-option value="BANK_TRANSFER">Bank transfer</mat-option>
+                  <mat-option value="BANK_TRANSFER">{{ 'payment.method.BANK_TRANSFER' | t }}</mat-option>
                   <mat-option value="OTHER">Other</mat-option>
                 </mat-select>
               </mat-form-field>
@@ -98,7 +98,7 @@ import { Member, MembershipPlan } from '@core/models/models';
       }
         </mat-dialog-content>
           <mat-dialog-actions align="end">
-      <button type="button" mat-dialog-close class="btn">Cancel</button>
+      <button type="button" mat-dialog-close class="btn">{{ "common.cancel" | t }}</button>
       <button type="button" class="btn btn-primary btn-lg" (click)="submit()" [disabled]="form.invalid || saving()">
         @if (saving()) {
           <mat-spinner diameter="16"></mat-spinner><span>Saving…</span>

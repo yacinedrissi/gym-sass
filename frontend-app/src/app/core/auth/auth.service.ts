@@ -1,11 +1,11 @@
+import { Injectable, computed, inject, signal, Injector } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { environment } from '@env/environment';
 import { Observable, tap } from 'rxjs';
-import { I18nService } from '../i18n/i18n.service';
+import { environment } from '@env/environment';
 import { Role, TokenResponse, UserSummary } from '../models/models';
 import { ThemeService } from '../theme/theme.service';
+import { I18nService } from '../i18n/i18n.service';
 
 const ACCESS_KEY = 'gym.access';
 const REFRESH_KEY = 'gym.refresh';
@@ -15,8 +15,16 @@ const USER_KEY = 'gym.user';
 export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
-  private theme = inject(ThemeService);
-  private i18n = inject(I18nService);
+  /**
+   * ThemeService and I18nService are NOT eagerly injected here. They both
+   * make HTTP calls (preferences sync) which go through the auth interceptor,
+   * which itself injects AuthService — that creates a circular dependency
+   * during DI graph construction (NG0200). Routing guards like
+   * {@code superAdminGuard} hit AuthService first, before the rest of the
+   * graph is ready, surfacing the cycle. We resolve theme/i18n lazily inside
+   * {@link applyPreferencesFromUser} via the Injector instead.
+   */
+  private injector = inject(Injector);
 
   private readonly _user = signal<UserSummary | null>(this.loadUser());
   readonly user = this._user.asReadonly();
@@ -31,9 +39,15 @@ export class AuthService {
     // On boot, if we already have a user from localStorage, push their saved
     // theme/lang to the live services so the very first paint matches their
     // last session. (handleAuth will do the same on a fresh login.)
-
-    const u = this._user();
-    if (u) this.applyPreferencesFromUser(u);
+    //
+    // We defer this to a microtask so the DI graph has finished resolving
+    // before we touch ThemeService/I18nService — even with the lazy injector
+    // workaround, hitting them synchronously from a constructor that's being
+    // resolved from a guard call can re-trigger the cycle.
+    queueMicrotask(() => {
+      const u = this._user();
+      if (u) this.applyPreferencesFromUser(u);
+    });
   }
 
   login(email: string, password: string): Observable<TokenResponse> {
@@ -73,16 +87,25 @@ export class AuthService {
     localStorage.setItem(USER_KEY, JSON.stringify(res.user));
     this._user.set(res.user);
     this.applyPreferencesFromUser(res.user);
-
   }
 
-  /** Push theme + lang from a UserSummary into the live services. */
+  /**
+   * Push theme + lang from a UserSummary into the live services.
+   *
+   * <p>Both ThemeService and I18nService are resolved lazily via the
+   * Injector — see the field comment for why eager injection causes NG0200.
+   * In the very first call (right after page load), theme/i18n may not be
+   * fully initialized yet; their {@code hydrateFromServer} methods are
+   * tolerant of being called early.
+   */
   private applyPreferencesFromUser(u: UserSummary): void {
-    this.theme.hydrateFromServer({
+    const theme = this.injector.get(ThemeService);
+    const i18n = this.injector.get(I18nService);
+    theme.hydrateFromServer({
       theme: u.preferredTheme ?? null,
       accent: u.preferredAccent ?? null,
     });
-    this.i18n.hydrateFromServer(u.preferredLang ?? null);
+    i18n.hydrateFromServer(u.preferredLang ?? null);
   }
 
   private loadUser(): UserSummary | null {

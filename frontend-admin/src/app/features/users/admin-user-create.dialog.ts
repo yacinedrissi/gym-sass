@@ -9,6 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AdminUserApi } from '@core/services/user.api';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { AdminGymApi } from '@core/services/admin.api';
 import { Role } from '@core/models/models';
 
@@ -17,7 +18,7 @@ import { Role } from '@core/models/models';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, MatDialogModule,
             MatFormFieldModule, MatInputModule, MatSelectModule,
-            MatIconModule, MatProgressSpinnerModule],
+            MatIconModule, MatProgressSpinnerModule, TranslatePipe],
   template: `
     <div style="background:var(--bg)">
       <header class="px-6 py-4 border-b border-[var(--border)] flex items-center justify-between">
@@ -33,22 +34,22 @@ import { Role } from '@core/models/models';
         <mat-dialog-content>
         <div class="dlg-grid">
           <mat-form-field appearance="outline">
-            <mat-label>First name</mat-label>
+            <mat-label>{{ "common.first_name" | t }}</mat-label>
             <input matInput formControlName="firstName" required>
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>Last name</mat-label>
+            <mat-label>{{ "common.last_name" | t }}</mat-label>
             <input matInput formControlName="lastName" required>
           </mat-form-field>
         </div>
 
         <mat-form-field appearance="outline">
-          <mat-label>Email</mat-label>
+          <mat-label>{{ "common.email" | t }}</mat-label>
           <input matInput type="email" formControlName="email" required>
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Initial password</mat-label>
+          <mat-label>{{ "users.dialog.initial_password" | t }}</mat-label>
           <input matInput type="text" formControlName="password" required>
           <mat-hint>Min 8 characters</mat-hint>
         </mat-form-field>
@@ -64,7 +65,7 @@ import { Role } from '@core/models/models';
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Roles</mat-label>
+          <mat-label>{{ "users.col.roles" | t }}</mat-label>
           <mat-select formControlName="roles" multiple required>
             <mat-option value="SUPER_ADMIN">SUPER ADMIN</mat-option>
             <mat-option value="GYM_OWNER">GYM OWNER</mat-option>
@@ -75,7 +76,7 @@ import { Role } from '@core/models/models';
         </mat-form-field>
 
         <div class="flex justify-end gap-3 pt-2">
-          <button type="button" mat-dialog-close class="btn">Cancel</button>
+          <button type="button" mat-dialog-close class="btn">{{ "common.cancel" | t }}</button>
           <button type="submit" class="btn btn-primary flex items-center gap-2"
                   [disabled]="form.invalid || saving()">
             @if (saving()) { <mat-spinner diameter="14"></mat-spinner> }

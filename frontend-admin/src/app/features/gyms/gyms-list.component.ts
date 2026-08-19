@@ -10,6 +10,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { debounceTime, Subject } from 'rxjs';
 import { AdminGymApi, Gym } from '@core/services/admin.api';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { Page } from '@core/models/models';
 import { CreateGymDialog } from './create-gym.dialog';
 import { ConfirmService } from '../../shared/dialogs/confirm.service';
@@ -18,21 +19,21 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
   selector: 'app-gyms-list',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, MatIconModule,
-            MatProgressSpinnerModule, MatPaginatorModule, MatDialogModule, MatMenuModule],
+            MatProgressSpinnerModule, MatPaginatorModule, MatDialogModule, MatMenuModule, TranslatePipe],
   template: `
     <div class="p-8">
 
       <header class="mb-6 flex items-end justify-between">
         <div>
           <p class="font-mono text-xs text-[var(--text-faint)] tracking-widest mb-1">// TENANTS</p>
-          <h1 class="font-semibold tracking-tight text-3xl font-bold text-[var(--text)]">Tenant Registry</h1>
+          <h1 class="font-semibold tracking-tight text-3xl font-bold text-[var(--text)]">{{ 'admin.tenant_registry' | t }}</h1>
           <p class="font-mono text-sm text-[var(--text-muted)] mt-1">
             <span class="text-[var(--warning)]">{{ data()?.totalElements ?? 0 }}</span> gyms onboarded
           </p>
         </div>
         <button class="btn btn-primary" (click)="openCreate()">
           <mat-icon class="text-base">add</mat-icon>
-          <span>Onboard tenant</span>
+          <span>{{ 'admin.onboard_tenant' | t }}</span>
         </button>
       </header>
 
@@ -67,12 +68,12 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
             <table class="tbl">
               <thead>
                 <tr>
-                  <th>Tenant</th>
-                  <th>Slug</th>
-                  <th>Location</th>
-                  <th>Currency</th>
-                  <th>Plan</th>
-                  <th>Status</th>
+                  <th>{{ 'admin.col.tenant' | t }}</th>
+                  <th>{{ 'admin.col.slug' | t }}</th>
+                  <th>{{ 'admin.col.location' | t }}</th>
+                  <th>{{ 'common.currency' | t }}</th>
+                  <th>{{ 'admin.col.plan' | t }}</th>
+                  <th>{{ "common.status" | t }}</th>
                   <th></th>
                 </tr>
               </thead>
@@ -101,17 +102,17 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
                       <mat-menu #m="matMenu" xPosition="before">
                         <button mat-menu-item [routerLink]="['/gyms', g.id]">
                           <mat-icon>visibility</mat-icon>
-                          <span>View details</span>
+                          <span>{{ 'common.view_details' | t }}</span>
                         </button>
                         @if (g.status !== 'SUSPENDED') {
                           <button mat-menu-item (click)="suspend(g)">
                             <mat-icon>pause_circle</mat-icon>
-                            <span>Suspend tenant</span>
+                            <span>{{ 'admin.suspend_tenant' | t }}</span>
                           </button>
                         } @else {
                           <button mat-menu-item (click)="activate(g)">
                             <mat-icon>play_circle</mat-icon>
-                            <span>Reactivate tenant</span>
+                            <span>{{ 'admin.reactivate_tenant' | t }}</span>
                           </button>
                         }
                       </mat-menu>

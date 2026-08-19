@@ -4,6 +4,7 @@ import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angu
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Observable, firstValueFrom, of } from 'rxjs';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 export type ConfirmTone = 'danger' | 'warning' | 'info';
 
@@ -44,7 +45,7 @@ export interface ConfirmDialogData {
 @Component({
   selector: 'app-confirm-dialog',
   standalone: true,
-  imports: [CommonModule, MatDialogModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, MatDialogModule, MatIconModule, MatProgressSpinnerModule, TranslatePipe],
   template: `
     <div class="confirm-wrap" [attr.data-tone]="data.tone || 'danger'">
       <div class="confirm-icon">
@@ -64,7 +65,7 @@ export interface ConfirmDialogData {
 
         @if (data.typeToConfirm) {
           <label class="confirm-typebox">
-            <span>Type <code>{{ data.typeToConfirm }}</code> to confirm</span>
+            <span [innerHTML]="'confirm.type_to_confirm.html' | t:{value: data.typeToConfirm}"></span>
             <input type="text"
                    [value]="typedValue()"
                    (input)="onType($event)"
@@ -84,7 +85,7 @@ export interface ConfirmDialogData {
 
       <div class="confirm-footer">
         <button type="button" class="btn" (click)="cancel()" [disabled]="loading()">
-          {{ data.cancelLabel || 'Cancel' }}
+          {{ data.cancelLabel || ('confirm.cancel' | t) }}
         </button>
         <button type="button"
                 [class]="confirmButtonClass()"
@@ -93,7 +94,7 @@ export interface ConfirmDialogData {
           @if (loading()) {
             <mat-spinner diameter="14"></mat-spinner>
           }
-          <span>{{ data.confirmLabel || 'Confirm' }}</span>
+          <span>{{ data.confirmLabel || ('confirm.confirm' | t) }}</span>
         </button>
       </div>
     </div>

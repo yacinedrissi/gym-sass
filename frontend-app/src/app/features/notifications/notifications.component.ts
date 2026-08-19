@@ -8,19 +8,20 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { NotificationApi, Notification, NotificationKind, NotificationStatus } from '@core/services/notification.api';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { Page } from '@core/models/models';
 
 @Component({
   selector: 'app-notifications',
   standalone: true,
   imports: [CommonModule, FormsModule, MatIconModule, MatProgressSpinnerModule,
-            MatPaginatorModule, MatSelectModule, MatFormFieldModule],
+            MatPaginatorModule, MatSelectModule, MatFormFieldModule, TranslatePipe],
   template: `
     <div class="p-8 max-w-[1400px] mx-auto">
       <header class="flex items-end justify-between mb-6">
         <div>
           <p class="text-xs font-mono uppercase tracking-[0.25em] text-[var(--accent)] mb-2">// Outbound</p>
-          <h1 class="font-bold text-5xl">NOTIFICATIONS.</h1>
+          <h1 class="font-bold text-5xl">{{ 'notifications.heading' | t }}</h1>
           <p class="text-sm font-mono text-[var(--text-muted)] mt-2">
             Every SMS the system has sent — automated and manual.
           </p>
@@ -45,7 +46,7 @@ import { Page } from '@core/models/models';
       <!-- Filters -->
       <div class="bg-white border border-[var(--border)] p-4 mb-1 flex flex-wrap gap-4">
         <mat-form-field appearance="outline" class="w-44">
-          <mat-label>Status</mat-label>
+          <mat-label>{{ "common.status" | t }}</mat-label>
           <mat-select [(ngModel)]="statusFilter" (selectionChange)="load()">
             <mat-option [value]="undefined">All</mat-option>
             <mat-option value="SENT">Sent</mat-option>
@@ -57,11 +58,11 @@ import { Page } from '@core/models/models';
           <mat-label>Kind</mat-label>
           <mat-select [(ngModel)]="kindFilter" (selectionChange)="load()">
             <mat-option [value]="undefined">All</mat-option>
-            <mat-option value="SUBSCRIPTION_EXPIRING">Expiring soon</mat-option>
+            <mat-option value="SUBSCRIPTION_EXPIRING">{{ 'notifications.kind.expiring' | t }}</mat-option>
             <mat-option value="SUBSCRIPTION_EXPIRED">Expired</mat-option>
             <mat-option value="MANUAL">Manual</mat-option>
             <mat-option value="WELCOME">Welcome</mat-option>
-            <mat-option value="PAYMENT_FAILED">Payment failed</mat-option>
+            <mat-option value="PAYMENT_FAILED">{{ 'notifications.kind.payment_failed' | t }}</mat-option>
           </mat-select>
         </mat-form-field>
       </div>
@@ -81,12 +82,12 @@ import { Page } from '@core/models/models';
           <table class="data-table">
             <thead>
               <tr>
-                <th>When</th>
-                <th>Kind</th>
-                <th>Recipient</th>
+                <th>{{ 'notifications.col.when' | t }}</th>
+                <th>{{ 'notifications.col.kind' | t }}</th>
+                <th>{{ 'notifications.col.recipient' | t }}</th>
                 <th class="max-w-md">Body</th>
-                <th>Status</th>
-                <th>Provider ID</th>
+                <th>{{ "common.status" | t }}</th>
+                <th>{{ 'notifications.col.provider' | t }}</th>
               </tr>
             </thead>
             <tbody>

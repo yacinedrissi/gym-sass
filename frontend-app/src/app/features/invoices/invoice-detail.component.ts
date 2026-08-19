@@ -10,12 +10,13 @@ import { InvoiceApi } from '@core/services/invoice.api';
 import { Invoice, InvoiceStatus } from '@core/models/models';
 import { RecordPaymentDialog } from './record-payment.dialog';
 import { ConfirmService } from '../../shared/dialogs/confirm.service';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-invoice-detail',
   standalone: true,
   imports: [CommonModule, RouterLink, MatIconModule, MatProgressSpinnerModule,
-            MatDialogModule, MatMenuModule],
+            MatDialogModule, MatMenuModule, TranslatePipe],
   template: `
     @if (loading()) {
       <div class="flex justify-center py-32"><mat-spinner diameter="40"></mat-spinner></div>
@@ -24,7 +25,7 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
 
         <a routerLink="/invoices" class="inline-flex items-center gap-2 text-sm font-mono uppercase tracking-widest text-[var(--text-muted)] hover:text-[var(--accent)] mb-6">
           <mat-icon class="text-base">arrow_back</mat-icon>
-          <span>Back to Invoices</span>
+          <span>{{ 'invoices.back' | t }}</span>
         </a>
 
         <!-- Hero -->
@@ -88,23 +89,23 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
               } @else {
                 <mat-icon>picture_as_pdf</mat-icon>
               }
-              <span>Download PDF</span>
+              <span>{{ 'invoice.download_pdf' | t }}</span>
             </button>
 
             @if (inv.status === 'DRAFT') {
               <button class="btn" style="background:var(--success);color:var(--text)" (click)="issue()">
                 <mat-icon>send</mat-icon>
-                <span class="ml-1">Issue</span>
+                <span class="ml-1">{{ 'invoice.issue' | t }}</span>
               </button>
               <a [routerLink]="['/invoices', inv.id, 'edit']" class="btn" style="background:var(--border-strong);color:var(--bg-elevated)">
                 <mat-icon>edit</mat-icon>
-                <span class="ml-1">Edit</span>
+                <span class="ml-1">{{ 'common.edit' | t }}</span>
               </a>
             }
             @if (inv.status === 'OPEN' || inv.status === 'PARTIALLY_PAID') {
               <button class="btn" style="background:var(--success);color:var(--text)" (click)="recordPayment()">
                 <mat-icon>payments</mat-icon>
-                <span class="ml-1">Record Payment</span>
+                <span class="ml-1">{{ 'record_payment.title' | t }}</span>
               </button>
             }
 
@@ -114,12 +115,12 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
             <mat-menu #more="matMenu">
               @if (inv.status !== 'PAID' && inv.status !== 'VOID') {
                 <button mat-menu-item (click)="voidInvoice()">
-                  <mat-icon>block</mat-icon><span>Void invoice</span>
+                  <mat-icon>block</mat-icon><span>{{ 'invoice.action.void' | t }}</span>
                 </button>
               }
               @if (inv.status === 'DRAFT') {
                 <button mat-menu-item (click)="deleteInvoice()">
-                  <mat-icon>delete</mat-icon><span>Delete draft</span>
+                  <mat-icon>delete</mat-icon><span>{{ 'invoice.action.delete_draft' | t }}</span>
                 </button>
               }
             </mat-menu>
@@ -131,7 +132,7 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
 
           <!-- Billed to -->
           <div class="bg-white border border-[var(--border)] p-5 lg:col-span-1">
-            <p class="text-xs font-mono uppercase tracking-widest text-[var(--text-muted)] mb-3">Billed to</p>
+            <p class="text-xs font-mono uppercase tracking-widest text-[var(--text-muted)] mb-3">{{ 'invoices.col.member' | t }}</p>
             <p class="font-medium">{{ inv.billedToName || '—' }}</p>
             @if (inv.billedToAddress) { <p class="text-sm text-[var(--text-muted)] mt-1">{{ inv.billedToAddress }}</p> }
             @if (inv.billedToEmail) { <p class="text-sm font-mono text-[var(--text-muted)] mt-1">{{ inv.billedToEmail }}</p> }
@@ -145,12 +146,12 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
           <!-- Line items -->
           <div class="bg-white border border-[var(--border)] lg:col-span-2">
             <div class="px-5 py-3 border-b border-[var(--border)]">
-              <p class="text-xs font-mono uppercase tracking-widest text-[var(--text-muted)]">Line items</p>
+              <p class="text-xs font-mono uppercase tracking-widest text-[var(--text-muted)]">{{ 'invoice.line_items' | t }}</p>
             </div>
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Description</th>
+                  <th>{{ 'invoice.col.description' | t }}</th>
                   <th class="text-right">Qty</th>
                   <th class="text-right">Unit</th>
                   <th class="text-right">Tax</th>
@@ -171,18 +172,18 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
             </table>
             <div class="px-5 py-4 space-y-1 font-mono text-sm bg-[var(--border)]">
               <div class="flex justify-between">
-                <span class="text-[var(--text-muted)]">Subtotal</span>
+                <span class="text-[var(--text-muted)]">{{ 'invoice.subtotal' | t }}</span>
                 <span>{{ formatMoney(inv.subtotal, inv.currency) }}</span>
               </div>
               @if (inv.tax > 0) {
                 <div class="flex justify-between">
-                  <span class="text-[var(--text-muted)]">Tax</span>
+                  <span class="text-[var(--text-muted)]">{{ 'invoice.tax' | t }}</span>
                   <span>{{ formatMoney(inv.tax, inv.currency) }}</span>
                 </div>
               }
               @if (inv.discount > 0) {
                 <div class="flex justify-between">
-                  <span class="text-[var(--text-muted)]">Discount</span>
+                  <span class="text-[var(--text-muted)]">{{ 'invoice.discount' | t }}</span>
                   <span>-{{ formatMoney(inv.discount, inv.currency) }}</span>
                 </div>
               }

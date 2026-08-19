@@ -106,7 +106,7 @@ import { SettingsMenuComponent } from '@core/theme/settings-menu.component';
             <p class="login-demo-label">{{ 'login.demo_hint' | t }}</p>
             <div class="login-demo-rows">
               <button type="button" class="login-demo-row" (click)="fillDemo('admin@gymsaas.io')">
-                <span class="login-demo-tag">Admin</span>
+                <span class="login-demo-tag">{{ 'login.demo.admin' | t }}</span>
                 <span class="login-demo-email">admin&#64;gymsaas.io</span>
               </button>
             </div>

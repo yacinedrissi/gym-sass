@@ -11,6 +11,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { PlatformBillingApi } from '@core/services/platform-billing.api';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { Gym } from '@core/services/admin.api';
 
 @Component({
@@ -19,7 +20,7 @@ import { Gym } from '@core/services/admin.api';
   imports: [CommonModule, ReactiveFormsModule, MatDialogModule,
             MatFormFieldModule, MatInputModule, MatSelectModule,
             MatDatepickerModule, MatNativeDateModule,
-            MatIconModule, MatProgressSpinnerModule],
+            MatIconModule, MatProgressSpinnerModule, TranslatePipe],
   template: `
     <div style="background:var(--bg)">
       <header class="px-6 py-4 border-b border-[var(--border)] flex items-center justify-between">
@@ -48,7 +49,7 @@ import { Gym } from '@core/services/admin.api';
             <input matInput type="number" formControlName="amount" step="0.01" min="0.01" required>
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>Currency</mat-label>
+            <mat-label>{{ "common.currency" | t }}</mat-label>
             <mat-select formControlName="currency" required>
               <mat-option value="USD">USD</mat-option>
               <mat-option value="EUR">EUR</mat-option>
@@ -74,7 +75,7 @@ import { Gym } from '@core/services/admin.api';
         </div>
 
         <mat-form-field appearance="outline">
-          <mat-label>Due date</mat-label>
+          <mat-label>{{ "invoices.col.due" | t }}</mat-label>
           <input matInput [matDatepicker]="due" formControlName="dueAt" required>
           <mat-datepicker-toggle matIconSuffix [for]="due"></mat-datepicker-toggle>
           <mat-datepicker #due></mat-datepicker>
@@ -82,7 +83,7 @@ import { Gym } from '@core/services/admin.api';
         </mat-form-field>
 
         <div class="flex justify-end gap-3 pt-2">
-          <button type="button" mat-dialog-close class="btn">Cancel</button>
+          <button type="button" mat-dialog-close class="btn">{{ "common.cancel" | t }}</button>
           <button type="submit" class="btn btn-primary flex items-center gap-2"
                   [disabled]="form.invalid || saving()">
             @if (saving()) { <mat-spinner diameter="14"></mat-spinner> }

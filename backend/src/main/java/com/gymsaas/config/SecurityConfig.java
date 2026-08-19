@@ -70,6 +70,26 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/admin/**").hasRole("SUPER_ADMIN")
                 .anyRequest().authenticated()
             )
+            // Without this block Spring's default returns 403 when an
+            // unauthenticated user hits a protected endpoint. We need a clean
+            // 401 so the frontend's auth interceptor knows it's a token problem
+            // (and can refresh) vs an actual permission problem (which is 403).
+            .exceptionHandling(e -> e
+                .authenticationEntryPoint((req, res, ex) -> {
+                    res.setStatus(jakarta.servlet.http.HttpServletResponse.SC_UNAUTHORIZED);
+                    res.setContentType("application/json");
+                    res.getWriter().write(
+                        "{\"status\":401,\"title\":\"Unauthorized\",\"detail\":\"Authentication required\"}"
+                    );
+                })
+                .accessDeniedHandler((req, res, ex) -> {
+                    res.setStatus(jakarta.servlet.http.HttpServletResponse.SC_FORBIDDEN);
+                    res.setContentType("application/json");
+                    res.getWriter().write(
+                        "{\"status\":403,\"title\":\"Forbidden\",\"detail\":\"You don't have permission to perform this action\"}"
+                    );
+                })
+            )
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
             .addFilterAfter(suspendedTenantFilter, JwtAuthenticationFilter.class);
         return http.build();

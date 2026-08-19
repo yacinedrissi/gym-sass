@@ -18,17 +18,16 @@
             "polyfills": ["zone.js"],
             "tsConfig": "tsconfig.app.json",
             "assets": ["src/favicon.ico", "src/assets"],
-            "styles": ["src/styles/global.scss"],
+            "styles": [
+              "src/styles/global.scss",
+              "src/styles/global.css"
+            ],
             "scripts": []
           },
           "configurations": {
             "production": {
               "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "1mb",
-                  "maximumError": "2mb"
-                }
+                { "type": "initial", "maximumWarning": "1mb", "maximumError": "2mb" }
               ],
               "outputHashing": "all"
             },
@@ -48,6 +47,6 @@
     }
   },
   "cli": {
-    "analytics": "4eaa4e7e-275e-4da2-b81f-bc7a8ea30050"
+    "analytics": "4af7b56d-8c91-423d-8666-7fd942fe5133"
   }
 }

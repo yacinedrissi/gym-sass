@@ -9,6 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AdminGymApi } from '@core/services/admin.api';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 @Component({
   selector: 'create-gym-dialog',
@@ -16,21 +17,20 @@ import { AdminGymApi } from '@core/services/admin.api';
   imports: [
     CommonModule, ReactiveFormsModule, MatDialogModule,
     MatFormFieldModule, MatInputModule, MatSelectModule,
-    MatIconModule, MatProgressSpinnerModule,
-  ],
+    MatIconModule, MatProgressSpinnerModule, TranslatePipe],
   template: `
-    <h2 mat-dialog-title>New tenant</h2>
+    <h2 mat-dialog-title>{{ 'admin.new_tenant' | t }}</h2>
 
     <form [formGroup]="form" (ngSubmit)="submit()">
       <mat-dialog-content>
 
         <p class="dlg-section-sub">Provision a new gym onto the platform.</p>
 
-        <p class="dlg-section-title" style="margin-top: 8px">Gym profile</p>
+        <p class="dlg-section-title" style="margin-top: 8px">{{ 'admin.gym_profile' | t }}</p>
 
         <div class="dlg-grid">
           <mat-form-field appearance="outline" class="span-2">
-            <mat-label>Gym name</mat-label>
+            <mat-label>{{ 'admin.gym_name' | t }}</mat-label>
             <input matInput formControlName="name" required placeholder="Iron Forge Gym">
           </mat-form-field>
 
@@ -44,7 +44,7 @@ import { AdminGymApi } from '@core/services/admin.api';
           </mat-form-field>
 
           <mat-form-field appearance="outline">
-            <mat-label>City</mat-label>
+            <mat-label>{{ "settings.gym.city" | t }}</mat-label>
             <input matInput formControlName="city" placeholder="Casablanca">
           </mat-form-field>
 
@@ -54,7 +54,7 @@ import { AdminGymApi } from '@core/services/admin.api';
           </mat-form-field>
 
           <mat-form-field appearance="outline">
-            <mat-label>Currency</mat-label>
+            <mat-label>{{ "common.currency" | t }}</mat-label>
             <mat-select formControlName="currency" panelClass="select-panel-themed">
               <mat-option value="MAD">MAD — Moroccan Dirham</mat-option>
               <mat-option value="EUR">EUR — Euro</mat-option>
@@ -69,22 +69,22 @@ import { AdminGymApi } from '@core/services/admin.api';
           </mat-form-field>
 
           <mat-form-field appearance="outline" class="span-2">
-            <mat-label>Address</mat-label>
+            <mat-label>{{ "settings.gym.address" | t }}</mat-label>
             <input matInput formControlName="address">
           </mat-form-field>
         </div>
 
-        <p class="dlg-section-title" style="margin-top: 16px">Initial owner account</p>
+        <p class="dlg-section-title" style="margin-top: 16px">{{ 'admin.initial_owner' | t }}</p>
         <p class="dlg-section-sub">The first user with access to manage this gym.</p>
 
         <div class="dlg-grid">
           <mat-form-field appearance="outline">
-            <mat-label>First name</mat-label>
+            <mat-label>{{ "common.first_name" | t }}</mat-label>
             <input matInput formControlName="ownerFirstName" required>
           </mat-form-field>
 
           <mat-form-field appearance="outline">
-            <mat-label>Last name</mat-label>
+            <mat-label>{{ "common.last_name" | t }}</mat-label>
             <input matInput formControlName="ownerLastName" required>
           </mat-form-field>
 
@@ -95,7 +95,7 @@ import { AdminGymApi } from '@core/services/admin.api';
           </mat-form-field>
 
           <mat-form-field appearance="outline" class="span-2">
-            <mat-label>Initial password</mat-label>
+            <mat-label>{{ "users.dialog.initial_password" | t }}</mat-label>
             <input matInput
                    [type]="showPwd() ? 'text' : 'password'"
                    formControlName="ownerPassword"
@@ -124,7 +124,7 @@ import { AdminGymApi } from '@core/services/admin.api';
       </mat-dialog-content>
 
       <mat-dialog-actions align="end">
-        <button type="button" mat-dialog-close class="btn">Cancel</button>
+        <button type="button" mat-dialog-close class="btn">{{ "common.cancel" | t }}</button>
         <button type="submit" class="btn btn-primary"
                 [disabled]="form.invalid || saving()">
           @if (saving()) {
@@ -132,7 +132,7 @@ import { AdminGymApi } from '@core/services/admin.api';
             <span>Provisioning…</span>
           } @else {
             <mat-icon>check</mat-icon>
-            <span>Onboard tenant</span>
+            <span>{{ 'admin.onboard_tenant' | t }}</span>
           }
         </button>
       </mat-dialog-actions>

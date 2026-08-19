@@ -112,18 +112,34 @@ public class MemberService {
                 .status(paid ? com.gymsaas.billing.Invoice.InvoiceStatus.PAID
                         : com.gymsaas.billing.Invoice.InvoiceStatus.OPEN)
                 .source(com.gymsaas.billing.Invoice.InvoiceSource.MANUAL)
-                .issuedAt(LocalDate.now()) // was Instant.now()
-                .dueAt(LocalDate.now().plusDays(7)) // was Instant + Duration
-                .paidAt(paid ? java.time.Instant.now() : null) // paidAt IS Instant — keep
+                .issuedAt(LocalDate.now())
+                .dueAt(LocalDate.now().plus(java.time.Period.ofDays(7)))
+                .paidAt(paid ? java.time.Instant.now() : null)
                 .paymentMethod(toPaymentMethod(paid, paymentMethod))
                 .amountPaid(paid ? price : java.math.BigDecimal.ZERO)
                 .build();
         com.gymsaas.billing.Invoice savedInv = invoiceRepo.save(inv);
 
+        // Build the single line item for this plan period. The entity has
+        // pre-computed columns for subtotal/tax/total — they're NOT NULL in
+        // the schema so we MUST set them here, not rely on Hibernate to
+        // derive them. Without this, the INSERT fails with:
+        // ERROR: null value in column "line_subtotal" of relation "invoice_line_items"
+        // because the previous version called a non-existent .total(price)
+        // builder method which silently did nothing.
+        java.math.BigDecimal qty = java.math.BigDecimal.ONE;
+        java.math.BigDecimal lineSub = price; // qty (1) × unitPrice
+        java.math.BigDecimal lineTax = java.math.BigDecimal.ZERO; // no tax for plan billing
+        java.math.BigDecimal lineTot = lineSub.add(lineTax);
         com.gymsaas.billing.InvoiceLineItem line = com.gymsaas.billing.InvoiceLineItem.builder()
+                .position(0)
                 .description(plan.getName() + " — " + plan.getIntervalCount() + " " + plan.getBillingInterval())
-                .quantity(java.math.BigDecimal.ONE)
+                .quantity(qty)
                 .unitPrice(price)
+                .taxRate(java.math.BigDecimal.ZERO)
+                .lineSubtotal(lineSub)
+                .lineTax(lineTax)
+                .lineTotal(lineTot)
                 .build();
         savedInv.addLineItem(line);
 

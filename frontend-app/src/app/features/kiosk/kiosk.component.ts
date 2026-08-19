@@ -6,6 +6,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { KioskApi, KioskCheckInResponse } from '@core/services/kiosk.api';
 import { ConfirmService } from '../../shared/dialogs/confirm.service';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { I18nService } from '@core/i18n/i18n.service';
 
 interface KioskState {
   view: 'idle' | 'loading' | 'success' | 'error';
@@ -15,7 +17,7 @@ interface KioskState {
 @Component({
   selector: 'app-kiosk',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, FormsModule, MatIconModule, MatProgressSpinnerModule, TranslatePipe],
   template: `
     <div class="kiosk" [attr.data-state]="state().view">
 
@@ -42,8 +44,8 @@ interface KioskState {
           <!-- IDLE: input field -->
           @case ('idle') {
             <div class="kiosk-idle">
-              <h1 class="kiosk-h1">Scan or enter your code</h1>
-              <p class="kiosk-h2">Tap the field below and use your member card or type your code</p>
+              <h1 class="kiosk-h1">{{ 'kiosk.idle.title' | t }}</h1>
+              <p class="kiosk-h2">{{ 'kiosk.idle.sub' | t }}</p>
 
               <form (ngSubmit)="submit()" class="kiosk-form">
                 <input
@@ -57,14 +59,15 @@ interface KioskState {
                   autocapitalize="characters"
                   spellcheck="false"
                   inputmode="text">
-                <button type="submit" class="kiosk-submit" [disabled]="!code.trim()">
+                <button type="submit" class="kiosk-submit" [disabled]="!code.trim()"
+                        [attr.aria-label]="'common.continue' | t">
                   <mat-icon>arrow_forward</mat-icon>
                 </button>
               </form>
 
               <div class="kiosk-hint">
                 <mat-icon>qr_code_scanner</mat-icon>
-                <span>QR scanner sends the code automatically</span>
+                <span>{{ 'kiosk.qr_hint' | t }}</span>
               </div>
             </div>
           }
@@ -73,7 +76,7 @@ interface KioskState {
           @case ('loading') {
             <div class="kiosk-loading">
               <mat-spinner diameter="80"></mat-spinner>
-              <p>Checking…</p>
+              <p>{{ 'kiosk.checking' | t }}</p>
             </div>
           }
 
@@ -83,15 +86,11 @@ interface KioskState {
               <div class="kiosk-result-icon">
                 <mat-icon>check_circle</mat-icon>
               </div>
-              <p class="kiosk-greet">Welcome,</p>
+              <p class="kiosk-greet">{{ 'kiosk.welcome' | t }}</p>
               <h1 class="kiosk-name">{{ state().result?.memberName }}</h1>
               <p class="kiosk-msg">{{ state().result?.message }}</p>
               @if ((state().result?.todayCheckins ?? 0) > 0) {
-                <p class="kiosk-stat">
-                  You're check-in
-                  <strong>#{{ state().result?.todayCheckins }}</strong>
-                  today
-                </p>
+                <p class="kiosk-stat" [innerHTML]="'kiosk.checkin_count' | t:{n: state().result?.todayCheckins ?? 0}"></p>
               }
             </div>
           }
@@ -103,9 +102,9 @@ interface KioskState {
                 <mat-icon>error</mat-icon>
               </div>
               @if (state().result?.memberName) {
-                <p class="kiosk-greet">Hello, {{ state().result?.memberName }}</p>
+                <p class="kiosk-greet">{{ 'kiosk.hello' | t:{name: state().result?.memberName ?? ''} }}</p>
               } @else {
-                <p class="kiosk-greet">Hmm</p>
+                <p class="kiosk-greet">{{ 'kiosk.hmm' | t }}</p>
               }
               <p class="kiosk-msg-error">{{ state().result?.message }}</p>
             </div>
@@ -118,7 +117,7 @@ interface KioskState {
       <footer class="kiosk-footer">
         <button class="kiosk-exit" (click)="exit()">
           <mat-icon>logout</mat-icon>
-          <span>Exit kiosk mode</span>
+          <span>{{ 'kiosk.exit' | t }}</span>
         </button>
       </footer>
     </div>
@@ -393,6 +392,7 @@ export class KioskComponent implements OnInit {
   @ViewChild('inputRef') inputRef?: ElementRef<HTMLInputElement>;
   private api = inject(KioskApi);
   private confirm = inject(ConfirmService);
+  private i18n = inject(I18nService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
@@ -467,7 +467,11 @@ export class KioskComponent implements OnInit {
   }
 
   async exit(): Promise<void> {
-    const ok = await this.confirm.info({ title: 'Exit kiosk mode?', message: 'You\'ll return to the staff app. Members won\'t be able to check in until kiosk mode is reopened.', confirmLabel: 'Exit kiosk' });
+    const ok = await this.confirm.info({
+      title: this.i18n.t('kiosk.exit.title'),
+      message: this.i18n.t('kiosk.exit.msg'),
+      confirmLabel: this.i18n.t('kiosk.exit.confirm'),
+    });
     if (ok) {
       this.router.navigate(['/dashboard']);
     }

@@ -42,7 +42,7 @@ import { TranslatePipe } from '@core/i18n/translate.pipe';
                   <p class="trainer-email">{{ t.email }}</p>
                 </div>
                 @if (!t.active) {
-                  <span class="pill">Inactive</span>
+                  <span class="pill">{{ "status.inactive" | t }}</span>
                 }
               </div>
 

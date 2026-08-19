@@ -10,6 +10,8 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { debounceTime, Subject } from 'rxjs';
 import { MemberApi } from '@core/services/member.api';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { I18nService } from '@core/i18n/i18n.service';
 import { Member, Page } from '@core/models/models';
 import { CreateMemberDialog } from './create-member.dialog';
 import { SubscribeMemberDialog } from './subscribe-member.dialog';
@@ -20,21 +22,21 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, MatIconModule,
             MatProgressSpinnerModule, MatPaginatorModule, MatDialogModule,
-            MatMenuModule],
+            MatMenuModule, TranslatePipe],
   template: `
     <div class="p-8 max-w-[1400px] mx-auto">
 
       <header class="flex items-end justify-between mb-8">
         <div>
-          <p class="text-xs font-mono uppercase tracking-[0.25em] text-[var(--accent)] mb-2">// Operations</p>
-          <h1 class="font-bold text-5xl">MEMBERS.</h1>
+          <p class="text-xs font-mono uppercase tracking-[0.25em] text-[var(--accent)] mb-2">// {{ 'members.section_label' | t }}</p>
+          <h1 class="font-bold text-5xl">{{ 'members.heading' | t }}</h1>
           <p class="text-sm font-mono text-[var(--text-muted)] mt-2">
-            {{ data()?.totalElements ?? 0 }} on the roster
+            {{ 'members.count' | t:{count: data()?.totalElements ?? 0} }}
           </p>
         </div>
         <button class="btn btn-primary flex items-center gap-3" (click)="openCreate()">
           <mat-icon>person_add</mat-icon>
-          <span>Add Member</span>
+          <span>{{ 'members.new' | t }}</span>
         </button>
       </header>
 
@@ -45,10 +47,11 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
           type="text"
           [ngModel]="search()"
           (ngModelChange)="onSearch($event)"
-          placeholder="Search by name, email, or member code..."
+          [placeholder]="'members.search' | t"
           class="flex-1 px-4 py-4 outline-none bg-transparent text-sm font-mono">
         @if (search()) {
-          <button (click)="clearSearch()" class="px-4 text-[var(--text-muted)] hover:text-[var(--accent)]">
+          <button (click)="clearSearch()" class="px-4 text-[var(--text-muted)] hover:text-[var(--accent)]"
+                  [attr.aria-label]="'common.close' | t">
             <mat-icon>close</mat-icon>
           </button>
         }
@@ -63,18 +66,18 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
         @if (page.content.length === 0) {
           <div class="bg-white border border-[var(--border)] py-20 text-center">
             <mat-icon class="text-6xl text-[var(--text-muted)] opacity-40">person_off</mat-icon>
-            <p class="mt-4 font-semibold tracking-tight text-2xl">NO MEMBERS YET</p>
-            <p class="text-sm text-[var(--text-muted)] mt-2">Add your first member to get started.</p>
+            <p class="mt-4 font-semibold tracking-tight text-2xl">{{ 'members.empty.heading' | t }}</p>
+            <p class="text-sm text-[var(--text-muted)] mt-2">{{ 'members.empty.body' | t }}</p>
           </div>
         } @else {
           <table class="data-table">
             <thead>
               <tr>
-                <th>Code</th>
-                <th>Name</th>
-                <th>Contact</th>
-                <th>Joined</th>
-                <th>Status</th>
+                <th>{{ 'members.col.code' | t }}</th>
+                <th>{{ "common.name" | t }}</th>
+                <th>{{ 'members.col.contact' | t }}</th>
+                <th>{{ 'members.col.joined' | t }}</th>
+                <th>{{ "common.status" | t }}</th>
                 <th></th>
               </tr>
             </thead>
@@ -98,11 +101,11 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
                   </td>
                   <td class="font-mono text-xs">{{ m.joinedAt }}</td>
                   <td>
-                    <span class="pill" [ngClass]="statusClass(m.status)">{{ m.status }}</span>
+                    <span class="pill" [ngClass]="statusClass(m.status)">{{ statusLabel(m.status) }}</span>
                   </td>
                   <td class="text-right" (click)="$event.stopPropagation(); $event.preventDefault()">
                     <button class="btn btn-ghost btn-icon" [matMenuTriggerFor]="rowMenu"
-                            [matMenuTriggerData]="{ m: m }" aria-label="Actions">
+                            [matMenuTriggerData]="{ m: m }" [attr.aria-label]="'common.actions' | t">
                       <mat-icon>more_horiz</mat-icon>
                     </button>
                   </td>
@@ -115,23 +118,23 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
           <mat-menu #rowMenu="matMenu" xPosition="before">
             <ng-template matMenuContent let-m="m">
               <button mat-menu-item [routerLink]="['/members', m.id]">
-                <mat-icon>visibility</mat-icon><span>View details</span>
+                <mat-icon>visibility</mat-icon><span>{{ 'members.action.view' | t }}</span>
               </button>
               <button mat-menu-item (click)="openSubscribe(m)">
-                <mat-icon>card_membership</mat-icon><span>Assign plan / renew</span>
+                <mat-icon>card_membership</mat-icon><span>{{ 'members.action.subscribe' | t }}</span>
               </button>
               @if (m.status === 'ACTIVE') {
                 <button mat-menu-item (click)="suspend(m)">
-                  <mat-icon>pause_circle</mat-icon><span>Suspend</span>
+                  <mat-icon>pause_circle</mat-icon><span>{{ 'common.suspend' | t }}</span>
                 </button>
               } @else if (m.status === 'SUSPENDED' || m.status === 'INACTIVE') {
                 <button mat-menu-item (click)="activate(m)">
-                  <mat-icon>play_circle</mat-icon><span>Reactivate</span>
+                  <mat-icon>play_circle</mat-icon><span>{{ 'common.reactivate' | t }}</span>
                 </button>
               }
               <button mat-menu-item (click)="confirmDelete(m)" class="!text-[var(--danger)]">
                 <mat-icon class="!text-[var(--danger)]">delete_outline</mat-icon>
-                <span>Delete</span>
+                <span>{{ 'common.delete' | t }}</span>
               </button>
             </ng-template>
           </mat-menu>
@@ -154,6 +157,7 @@ export class MembersListComponent implements OnInit {
   private dialog = inject(MatDialog);
   private snack = inject(MatSnackBar);
   private confirm = inject(ConfirmService);
+  private i18n = inject(I18nService);
 
   data = signal<Page<Member> | null>(null);
   loading = signal(true);
@@ -217,14 +221,14 @@ export class MembersListComponent implements OnInit {
 
   private async confirmAndSuspend(m: Member): Promise<void> {
     const ok = await this.confirm.warn({
-      title: 'Suspend this member?',
+      title: this.i18n.t('members.suspend.title'),
       itemName: `${m.firstName} ${m.lastName}`,
-      message: 'They won\'t be able to check in or use the gym until you reactivate them. No data will be deleted.',
-      confirmLabel: 'Suspend',
+      message: this.i18n.t('members.suspend.msg'),
+      confirmLabel: this.i18n.t('common.suspend'),
     });
     if (!ok) return;
     this.api.suspend(m.id).subscribe(() => {
-      this.snack.open('Member suspended.', 'OK', { duration: 2000 });
+      this.snack.open(this.i18n.t('members.toast.suspended'), this.i18n.t('common.ok'), { duration: 2000 });
       this.load();
     });
   }
@@ -235,14 +239,14 @@ export class MembersListComponent implements OnInit {
 
   private async runActivate(m: Member): Promise<void> {
     const ok = await this.confirm.info({
-      title: 'Reactivate this member?',
+      title: this.i18n.t('members.reactivate.title'),
       itemName: `${m.firstName} ${m.lastName}`,
-      message: 'They\'ll regain access to the gym immediately. Any active subscriptions resume from where they were paused.',
-      confirmLabel: 'Reactivate',
+      message: this.i18n.t('members.reactivate.msg'),
+      confirmLabel: this.i18n.t('common.reactivate'),
     });
     if (!ok) return;
     this.api.activate(m.id).subscribe(() => {
-      this.snack.open('Member reactivated.', 'OK', { duration: 2000 });
+      this.snack.open(this.i18n.t('members.toast.reactivated'), this.i18n.t('common.ok'), { duration: 2000 });
       this.load();
     });
   }
@@ -253,20 +257,26 @@ export class MembersListComponent implements OnInit {
 
   private async runDelete(m: Member): Promise<void> {
     const ok = await this.confirm.danger({
-      title: 'Delete this member?',
+      title: this.i18n.t('members.delete.title'),
       itemName: `${m.firstName} ${m.lastName}`,
-      message: 'This cannot be undone. All their data — subscriptions, invoices, check-ins — will be removed.',
-      confirmLabel: 'Delete member',
+      message: this.i18n.t('members.delete.msg'),
+      confirmLabel: this.i18n.t('members.delete.confirm'),
     });
     if (!ok) return;
     this.api.delete(m.id).subscribe(() => {
-      this.snack.open('Member deleted.', 'OK', { duration: 2000 });
+      this.snack.open(this.i18n.t('members.toast.deleted'), this.i18n.t('common.ok'), { duration: 2000 });
       this.load();
     });
   }
 
   initials(m: Member): string {
     return ((m.firstName?.[0] ?? '') + (m.lastName?.[0] ?? '')).toUpperCase();
+  }
+
+  /** Localized status label, reactive to language switch. */
+  statusLabel(status: string): string {
+    this.i18n.version();
+    return this.i18n.t('member.status.' + status);
   }
 
   statusClass(status: string): string {

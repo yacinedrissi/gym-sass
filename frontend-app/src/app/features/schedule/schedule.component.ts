@@ -8,6 +8,7 @@ import { ClassApi, ClassSession } from '@core/services/class.api';
 import { ClassEditDialog } from './class-edit.dialog';
 import { SessionDetailDialog } from './session-detail.dialog';
 import { AuthService } from '@core/auth/auth.service';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 interface DayColumn {
   date: Date;
@@ -19,14 +20,14 @@ interface DayColumn {
 @Component({
   selector: 'app-schedule',
   standalone: true,
-  imports: [CommonModule, MatIconModule, MatProgressSpinnerModule, MatDialogModule],
+  imports: [CommonModule, MatIconModule, MatProgressSpinnerModule, MatDialogModule, TranslatePipe],
   template: `
     <div class="p-8 max-w-[1500px] mx-auto">
 
       <header class="flex items-end justify-between mb-6">
         <div>
           <p class="text-xs font-mono uppercase tracking-[0.25em] text-[var(--accent)] mb-2">// On the Floor</p>
-          <h1 class="font-bold text-5xl">SCHEDULE.</h1>
+          <h1 class="font-bold text-5xl">{{ 'schedule.heading' | t }}</h1>
           <p class="text-sm font-mono text-[var(--text-muted)] mt-2">
             Classes you run. Members book through their portal.
           </p>
@@ -34,7 +35,7 @@ interface DayColumn {
         @if (canManage()) {
           <button class="btn btn-primary flex items-center gap-3" (click)="openCreate()">
             <mat-icon>add</mat-icon>
-            <span>New Class</span>
+            <span>{{ 'schedule.new_class' | t }}</span>
           </button>
         }
       </header>

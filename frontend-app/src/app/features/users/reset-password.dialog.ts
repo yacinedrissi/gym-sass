@@ -8,15 +8,16 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { UserApi } from '@core/services/user.api';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { User } from '@core/models/models';
 
 @Component({
   selector: 'reset-password-dialog',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, MatDialogModule,
-            MatFormFieldModule, MatInputModule, MatIconModule, MatProgressSpinnerModule],
+            MatFormFieldModule, MatInputModule, MatIconModule, MatProgressSpinnerModule, TranslatePipe],
   template: `
-    <h2 mat-dialog-title>Reset password</h2>
+    <h2 mat-dialog-title>{{ "users.dialog.reset_password" | t }}</h2>
 
     <form [formGroup]="form" (ngSubmit)="submit()">
       <mat-dialog-content>
@@ -27,18 +28,18 @@ import { User } from '@core/models/models';
         </p>
 
         <mat-form-field appearance="outline">
-          <mat-label>New password</mat-label>
+          <mat-label>{{ "users.dialog.new_password" | t }}</mat-label>
           <input matInput type="text" formControlName="newPassword" required>
           <mat-hint>Min 8 characters. Communicate it securely.</mat-hint>
         </mat-form-field>
       </mat-dialog-content>
 
       <mat-dialog-actions align="end">
-        <button type="button" mat-dialog-close class="btn">Cancel</button>
+        <button type="button" mat-dialog-close class="btn">{{ "common.cancel" | t }}</button>
         <button type="submit" class="btn btn-primary flex items-center gap-2"
                 [disabled]="form.invalid || saving()">
           @if (saving()) { <mat-spinner diameter="16"></mat-spinner> }
-          <span>Reset password</span>
+          <span>{{ "users.action.reset_password" | t }}</span>
         </button>
       </mat-dialog-actions>
     </form>

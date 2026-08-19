@@ -13,6 +13,7 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { debounceTime, Subject, switchMap } from 'rxjs';
 import { InvoiceApi } from '@core/services/invoice.api';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { MemberApi } from '@core/services/member.api';
 import { Member } from '@core/models/models';
 
@@ -30,8 +31,7 @@ interface LineRow {
     CommonModule, ReactiveFormsModule,
     MatFormFieldModule, MatInputModule, MatSelectModule,
     MatDatepickerModule, MatNativeDateModule, MatIconModule,
-    MatProgressSpinnerModule, MatAutocompleteModule,
-  ],
+    MatProgressSpinnerModule, MatAutocompleteModule, TranslatePipe],
   template: `
     <div class="p-6 max-w-[1100px] mx-auto pb-32">
 
@@ -48,7 +48,7 @@ interface LineRow {
             }
           </h1>
         </div>
-        <button class="btn" (click)="cancel()">Cancel</button>
+        <button class="btn" (click)="cancel()">{{ "common.cancel" | t }}</button>
       </header>
 
       @if (loading()) {
@@ -63,7 +63,7 @@ interface LineRow {
                 Member (recipient)
               </p>
               <mat-form-field appearance="outline">
-                <mat-label>Search member by name</mat-label>
+                <mat-label>{{ "invoices.dialog.search_member" | t }}</mat-label>
                 <input matInput type="text" [matAutocomplete]="memberAuto"
                        [value]="memberDisplay()"
                        (input)="onMemberInput($event)"
@@ -82,21 +82,21 @@ interface LineRow {
             </div>
 
             <mat-form-field appearance="outline">
-              <mat-label>Issue date</mat-label>
+              <mat-label>{{ "invoices.col.issued" | t }}</mat-label>
               <input matInput [matDatepicker]="issued" formControlName="issuedAt" required>
               <mat-datepicker-toggle matIconSuffix [for]="issued"></mat-datepicker-toggle>
               <mat-datepicker #issued></mat-datepicker>
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-              <mat-label>Due date</mat-label>
+              <mat-label>{{ "invoices.col.due" | t }}</mat-label>
               <input matInput [matDatepicker]="due" formControlName="dueAt">
               <mat-datepicker-toggle matIconSuffix [for]="due"></mat-datepicker-toggle>
               <mat-datepicker #due></mat-datepicker>
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-              <mat-label>Currency</mat-label>
+              <mat-label>{{ "common.currency" | t }}</mat-label>
               <mat-select formControlName="currency" required>
                 <mat-option value="MAD">MAD</mat-option>
                 <mat-option value="EUR">EUR</mat-option>
@@ -122,15 +122,15 @@ interface LineRow {
             </p>
             <div class="grid lg:grid-cols-2 gap-3">
               <mat-form-field appearance="outline">
-                <mat-label>Name on invoice</mat-label>
+                <mat-label>{{ 'invoice.name_on' | t }}</mat-label>
                 <input matInput formControlName="billedToName">
               </mat-form-field>
               <mat-form-field appearance="outline">
-                <mat-label>Email</mat-label>
+                <mat-label>{{ "common.email" | t }}</mat-label>
                 <input matInput type="email" formControlName="billedToEmail">
               </mat-form-field>
               <mat-form-field appearance="outline" class="lg:col-span-2">
-                <mat-label>Address</mat-label>
+                <mat-label>{{ "settings.gym.address" | t }}</mat-label>
                 <input matInput formControlName="billedToAddress">
               </mat-form-field>
               <mat-form-field appearance="outline">
@@ -152,11 +152,11 @@ interface LineRow {
             </div>
 
             <div class="hidden md:grid grid-cols-12 gap-3 px-5 py-2 bg-[var(--border)] text-[10px] font-mono uppercase tracking-widest text-[var(--text-muted)]">
-              <div class="col-span-5">Description</div>
-              <div class="col-span-2 text-right">Qty</div>
-              <div class="col-span-2 text-right">Unit price</div>
+              <div class="col-span-5">{{ 'invoice.col.description' | t }}</div>
+              <div class="col-span-2 text-right">{{ 'invoice.col.qty' | t }}</div>
+              <div class="col-span-2 text-right">{{ 'invoice.unit_price' | t }}</div>
               <div class="col-span-1 text-right">Tax %</div>
-              <div class="col-span-1 text-right">Total</div>
+              <div class="col-span-1 text-right">{{ 'invoice.col.total' | t }}</div>
               <div class="col-span-1"></div>
             </div>
 
@@ -201,16 +201,16 @@ interface LineRow {
             </div>
             <div class="font-mono text-sm space-y-2 self-end">
               <div class="flex justify-between">
-                <span class="text-[var(--text-muted)] uppercase tracking-widest text-xs">Subtotal</span>
+                <span class="text-[var(--text-muted)] uppercase tracking-widest text-xs">{{ 'invoice.subtotal' | t }}</span>
                 <span>{{ subtotal() | number:'1.2-2' }} {{ form.controls.currency.value }}</span>
               </div>
               <div class="flex justify-between">
-                <span class="text-[var(--text-muted)] uppercase tracking-widest text-xs">Tax</span>
+                <span class="text-[var(--text-muted)] uppercase tracking-widest text-xs">{{ 'invoice.tax' | t }}</span>
                 <span>{{ taxTotal() | number:'1.2-2' }} {{ form.controls.currency.value }}</span>
               </div>
               @if (form.controls.discount.value && form.controls.discount.value > 0) {
                 <div class="flex justify-between">
-                  <span class="text-[var(--text-muted)] uppercase tracking-widest text-xs">Discount</span>
+                  <span class="text-[var(--text-muted)] uppercase tracking-widest text-xs">{{ 'invoice.discount' | t }}</span>
                   <span>-{{ form.controls.discount.value | number:'1.2-2' }} {{ form.controls.currency.value }}</span>
                 </div>
               }
@@ -241,7 +241,7 @@ interface LineRow {
             <span class="text-[var(--success)] ml-2 font-semibold tracking-tight text-xl">{{ grandTotal() | number:'1.2-2' }} {{ form.controls.currency.value }}</span>
           </div>
           <div class="flex gap-3">
-            <button type="button" class="btn" (click)="cancel()">Cancel</button>
+            <button type="button" class="btn" (click)="cancel()">{{ 'common.cancel' | t }}</button>
             <button type="button" class="btn btn-primary flex items-center gap-2"
                     [disabled]="form.invalid || saving()" (click)="save(false)">
               @if (saving()) { <mat-spinner diameter="16"></mat-spinner> }

@@ -8,6 +8,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { PlanApi, PlanWithStats } from '@core/services/plan.api';
 import { AuthService } from '@core/auth/auth.service';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { I18nService } from '@core/i18n/i18n.service';
 import { PlanDialog } from './plan.dialog';
 import { ConfirmService } from '../../shared/dialogs/confirm.service';
 
@@ -28,13 +29,13 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
 
       <header class="page-header">
         <div>
-          <h1 class="page-title">{{ 'nav.plans' | t }}</h1>
-          <p class="page-sub">Membership plans members can subscribe to.</p>
+          <h1 class="page-title">{{ 'plans.title' | t }}</h1>
+          <p class="page-sub">{{ 'plans.sub' | t }}</p>
         </div>
         @if (canEdit()) {
           <button class="btn btn-primary" (click)="openCreate()">
             <mat-icon>add</mat-icon>
-            <span>New plan</span>
+            <span>{{ 'plans.new' | t }}</span>
           </button>
         }
       </header>
@@ -44,15 +45,12 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
       } @else if (plans().length === 0) {
         <div class="empty card">
           <mat-icon class="empty-icon">card_membership</mat-icon>
-          <h2 class="empty-title">No plans yet</h2>
-          <p class="empty-body">
-            Create your first plan to start onboarding members. Common starting
-            point: monthly + annual.
-          </p>
+          <h2 class="empty-title">{{ 'plans.empty.title' | t }}</h2>
+          <p class="empty-body">{{ 'plans.empty.body' | t }}</p>
           @if (canEdit()) {
             <button class="btn btn-primary" (click)="openCreate()">
               <mat-icon>add</mat-icon>
-              <span>Create your first plan</span>
+              <span>{{ 'plans.empty.create' | t }}</span>
             </button>
           }
         </div>
@@ -61,7 +59,7 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
           @for (p of activePlans(); track p.id) {
             <article class="plan-card" [class.plan-popular]="p.activeSubscriptions > 0">
               @if (p.activeSubscriptions > 0) {
-                <span class="plan-badge">{{ p.activeSubscriptions }} active</span>
+                <span class="plan-badge">{{ 'plans.active_subscribers' | t:{count: p.activeSubscriptions} }}</span>
               }
 
               <header class="plan-card-head">
@@ -70,7 +68,7 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
                   <button class="btn btn-ghost btn-icon-sm"
                           [matMenuTriggerFor]="menu"
                           [matMenuTriggerData]="{ p: p }"
-                          aria-label="Plan actions">
+                          [attr.aria-label]="'plans.actions.aria' | t">
                     <mat-icon>more_horiz</mat-icon>
                   </button>
                 }
@@ -80,9 +78,7 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
                 <span class="plan-price-amount">{{ p.price }}</span>
                 <span class="plan-price-currency">{{ p.currency }}</span>
               </div>
-              <p class="plan-period">
-                every {{ p.intervalCount }} {{ intervalLabel(p) }}
-              </p>
+              <p class="plan-period">{{ 'plans.every_period' | t:{count: p.intervalCount, unit: intervalLabel(p)} }}</p>
 
               @if (p.description) {
                 <p class="plan-description">{{ p.description }}</p>
@@ -91,18 +87,18 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
               <ul class="plan-features">
                 <li>
                   <mat-icon>check</mat-icon>
-                  <span>{{ p.intervalCount }} {{ intervalLabel(p) }} of full access</span>
+                  <span>{{ 'plans.full_access' | t:{count: p.intervalCount, unit: intervalLabel(p)} }}</span>
                 </li>
                 @if (p.trialDays > 0) {
                   <li>
                     <mat-icon>check</mat-icon>
-                    <span>{{ p.trialDays }}-day free trial</span>
+                    <span>{{ 'plans.trial_days' | t:{days: p.trialDays} }}</span>
                   </li>
                 }
                 @if (p.stripePriceId) {
                   <li class="plan-stripe">
                     <mat-icon>verified</mat-icon>
-                    <span>Online payment ready</span>
+                    <span>{{ 'plans.online_ready' | t }}</span>
                   </li>
                 }
               </ul>
@@ -111,7 +107,7 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
 
           @if (inactivePlans().length > 0) {
             <div class="inactive-divider">
-              <span>Inactive plans</span>
+              <span>{{ 'plans.inactive_label' | t }}</span>
             </div>
             @for (p of inactivePlans(); track p.id) {
               <article class="plan-card plan-card-inactive">
@@ -121,7 +117,7 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
                     <button class="btn btn-ghost btn-icon-sm"
                             [matMenuTriggerFor]="menu"
                             [matMenuTriggerData]="{ p: p }"
-                            aria-label="Plan actions">
+                            [attr.aria-label]="'plans.actions.aria' | t">
                       <mat-icon>more_horiz</mat-icon>
                     </button>
                   }
@@ -130,8 +126,8 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
                   <span class="plan-price-amount">{{ p.price }}</span>
                   <span class="plan-price-currency">{{ p.currency }}</span>
                 </div>
-                <p class="plan-period">every {{ p.intervalCount }} {{ intervalLabel(p) }}</p>
-                <p class="plan-inactive-tag">Inactive · hidden from new sign-ups</p>
+                <p class="plan-period">{{ 'plans.every_period' | t:{count: p.intervalCount, unit: intervalLabel(p)} }}</p>
+                <p class="plan-inactive-tag">{{ 'plans.inactive_tag' | t }}</p>
               </article>
             }
           }
@@ -142,20 +138,20 @@ import { ConfirmService } from '../../shared/dialogs/confirm.service';
       <mat-menu #menu="matMenu" xPosition="before">
         <ng-template matMenuContent let-p="p">
           <button mat-menu-item (click)="openEdit(p)">
-            <mat-icon>edit</mat-icon><span>Edit</span>
+            <mat-icon>edit</mat-icon><span>{{ 'common.edit' | t }}</span>
           </button>
           @if (p.active) {
             <button mat-menu-item (click)="deactivate(p)">
-              <mat-icon>visibility_off</mat-icon><span>Deactivate</span>
+              <mat-icon>visibility_off</mat-icon><span>{{ 'common.deactivate' | t }}</span>
             </button>
           } @else {
             <button mat-menu-item (click)="activate(p)">
-              <mat-icon>visibility</mat-icon><span>Reactivate</span>
+              <mat-icon>visibility</mat-icon><span>{{ 'common.reactivate' | t }}</span>
             </button>
           }
           <button mat-menu-item (click)="confirmDelete(p)" class="!text-[var(--danger)]">
             <mat-icon class="!text-[var(--danger)]">delete_outline</mat-icon>
-            <span>Delete</span>
+            <span>{{ 'common.delete' | t }}</span>
           </button>
         </ng-template>
       </mat-menu>
@@ -312,6 +308,7 @@ export class PlansComponent implements OnInit {
   private dialog = inject(MatDialog);
   private snack = inject(MatSnackBar);
   private confirm = inject(ConfirmService);
+  private i18n = inject(I18nService);
 
   loading = signal(true);
   plans = signal<PlanWithStats[]>([]);
@@ -338,8 +335,11 @@ export class PlansComponent implements OnInit {
   }
 
   intervalLabel(p: PlanWithStats): string {
+    // Translatable unit names (singular/plural handled by 's' suffix in EN
+    // but FR/AR have different rules — translate via dialog.unit.* keys).
     const u = (p.billingInterval ?? 'MONTH').toLowerCase();
-    return p.intervalCount === 1 ? u : `${u}s`;
+    const key = `plans.dialog.unit.${u}`;
+    return this.i18n.t(key);
   }
 
   openCreate(): void {
@@ -362,60 +362,67 @@ export class PlansComponent implements OnInit {
 
   async deactivate(p: PlanWithStats): Promise<void> {
     const ok = await this.confirm.warn({
-      title: 'Deactivate this plan?',
+      title: this.i18n.t('plans.confirm.deactivate.title'),
       itemName: p.name,
-      message: 'New members won\'t be able to sign up for it. Existing subscribers keep their plan; deactivation only hides it.',
-      confirmLabel: 'Deactivate',
+      message: this.i18n.t('plans.confirm.deactivate.body'),
+      confirmLabel: this.i18n.t('common.deactivate'),
+      cancelLabel: this.i18n.t('common.cancel'),
     });
     if (!ok) return;
     this.api.deactivate(p.id).subscribe(() => {
-      this.snack.open('Plan deactivated.', 'OK', { duration: 2000 });
+      this.snack.open(this.i18n.t('plans.snackbar.deactivated'),
+                      this.i18n.t('common.ok'), { duration: 2000 });
       this.load();
     });
   }
 
   async activate(p: PlanWithStats): Promise<void> {
     const ok = await this.confirm.info({
-      title: 'Reactivate this plan?',
+      title: this.i18n.t('plans.confirm.activate.title'),
       itemName: p.name,
-      message: 'New members will be able to subscribe to it again. The plan will appear in the picker.',
-      confirmLabel: 'Reactivate',
+      message: this.i18n.t('plans.confirm.activate.body'),
+      confirmLabel: this.i18n.t('common.reactivate'),
+      cancelLabel: this.i18n.t('common.cancel'),
     });
     if (!ok) return;
     this.api.activate(p.id).subscribe(() => {
-      this.snack.open('Plan reactivated.', 'OK', { duration: 2000 });
+      this.snack.open(this.i18n.t('plans.snackbar.reactivated'),
+                      this.i18n.t('common.ok'), { duration: 2000 });
       this.load();
     });
   }
 
   async confirmDelete(p: PlanWithStats): Promise<void> {
     if (p.activeSubscriptions > 0) {
-      // Backend would reject this anyway, but a clearer message client-side is friendlier
+      // Backend would reject this anyway, but a clearer message client-side
+      // is friendlier — and saves a round-trip.
       await this.confirm.info({
-        title: 'Can\'t delete a plan in use',
+        title: this.i18n.t('plans.confirm.cant_delete.title'),
         itemName: p.name,
-        message: `${p.activeSubscriptions} member(s) are subscribed to this plan. Deactivate it instead — that hides it from new sign-ups while keeping the history.`,
-        confirmLabel: 'OK',
-        cancelLabel: 'Close',
+        message: this.i18n.t('plans.confirm.cant_delete.body', { count: p.activeSubscriptions }),
+        confirmLabel: this.i18n.t('common.ok'),
+        cancelLabel: this.i18n.t('common.close'),
       });
       return;
     }
     const ok = await this.confirm.danger({
-      title: 'Delete this plan?',
+      title: this.i18n.t('plans.confirm.delete.title'),
       itemName: p.name,
-      message: 'This cannot be undone. The Stripe Price (if any) will be archived.',
-      confirmLabel: 'Delete plan',
+      message: this.i18n.t('plans.confirm.delete.body'),
+      confirmLabel: this.i18n.t('plans.confirm.delete.btn'),
+      cancelLabel: this.i18n.t('common.cancel'),
     });
     if (!ok) return;
     this.api.delete(p.id).subscribe({
       next: () => {
-        this.snack.open('Plan deleted.', 'OK', { duration: 2000 });
+        this.snack.open(this.i18n.t('plans.snackbar.deleted'),
+                        this.i18n.t('common.ok'), { duration: 2000 });
         this.load();
       },
       error: err => {
         this.snack.open(
-          err?.error?.detail || err?.error?.message || 'Could not delete plan.',
-          'OK', { duration: 4000 },
+          err?.error?.detail || err?.error?.message || this.i18n.t('plans.snackbar.delete_failed'),
+          this.i18n.t('common.ok'), { duration: 4000 },
         );
       },
     });

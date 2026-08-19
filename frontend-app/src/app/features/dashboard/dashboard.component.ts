@@ -71,13 +71,13 @@ interface StatCard {
           <div class="card-header">
             <p class="card-title">{{ 'nav.members' | t }}</p>
             <a routerLink="/members" class="card-link">
-              <span>View all</span>
+              <span>{{ 'common.view_all' | t }}</span>
               <mat-icon class="rtl-flip">arrow_forward</mat-icon>
             </a>
           </div>
           <div class="card-body card-empty">
             <mat-icon>people_outline</mat-icon>
-            <p>Member analytics coming soon</p>
+            <p>{{ 'dashboard.placeholder.members' | t }}</p>
           </div>
         </div>
 
@@ -85,13 +85,13 @@ interface StatCard {
           <div class="card-header">
             <p class="card-title">{{ 'nav.invoices' | t }}</p>
             <a routerLink="/invoices" class="card-link">
-              <span>View all</span>
+              <span>{{ 'common.view_all' | t }}</span>
               <mat-icon class="rtl-flip">arrow_forward</mat-icon>
             </a>
           </div>
           <div class="card-body card-empty">
             <mat-icon>receipt_long</mat-icon>
-            <p>Revenue chart coming soon</p>
+            <p>{{ 'dashboard.placeholder.invoices' | t }}</p>
           </div>
         </div>
       </div>

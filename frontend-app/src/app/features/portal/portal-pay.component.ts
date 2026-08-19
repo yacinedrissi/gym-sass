@@ -7,6 +7,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { InvoiceApi } from '@core/services/invoice.api';
 import { firstValueFrom } from 'rxjs';
 import { Invoice } from '@core/models/models';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 
 declare const Stripe: any;  // global from https://js.stripe.com/v3/ (loaded in index.html)
 
@@ -25,13 +26,13 @@ declare const Stripe: any;  // global from https://js.stripe.com/v3/ (loaded in 
 @Component({
   selector: 'app-portal-pay',
   standalone: true,
-  imports: [CommonModule, RouterLink, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, RouterLink, MatIconModule, MatProgressSpinnerModule, TranslatePipe],
   template: `
     <div class="page">
       <header class="page-header">
         <a [routerLink]="['/portal/bills']" class="back-link">
           <mat-icon class="rtl-flip">arrow_back</mat-icon>
-          <span>Back to bills</span>
+          <span>{{ 'portal.back_to_bills' | t }}</span>
         </a>
       </header>
 
@@ -46,7 +47,7 @@ declare const Stripe: any;  // global from https://js.stripe.com/v3/ (loaded in 
           <h2>Couldn't open the payment form</h2>
           <p>{{ errorMessage() }}</p>
           <a [routerLink]="['/portal/bills']" class="btn btn-primary">
-            <span>Back to bills</span>
+            <span>{{ 'portal.back_to_bills' | t }}</span>
           </a>
         </div>
       } @else if (succeeded()) {
@@ -55,7 +56,7 @@ declare const Stripe: any;  // global from https://js.stripe.com/v3/ (loaded in 
           <h2>Payment received!</h2>
           <p>Thanks. Your invoice <strong>{{ invoiceNumber() }}</strong> is paid in full.</p>
           <a [routerLink]="['/portal/bills']" class="btn btn-primary">
-            <span>Back to bills</span>
+            <span>{{ 'portal.back_to_bills' | t }}</span>
           </a>
         </div>
       } @else if (invoice()) {
@@ -96,7 +97,7 @@ declare const Stripe: any;  // global from https://js.stripe.com/v3/ (loaded in 
 
             <p class="pay-secure">
               <mat-icon>shield</mat-icon>
-              <span>Secure payment · powered by Stripe</span>
+              <span>{{ 'portal.secure_payment' | t }}</span>
             </p>
           </form>
         </article>

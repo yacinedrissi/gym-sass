@@ -7,9 +7,9 @@ spring:
   # Local Postgres — running directly on the host machine, not in Docker.
   # Defaults assume you've created the database and user as documented in README.md.
   datasource:
-    url: jdbc:postgresql://ep-aged-night-apyu6mpn.c-7.us-east-1.aws.neon.tech/neondb?sslmode=require
-    username: neondb_owner
-    password: npg_vNgPDAfo8L6R
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/gymsaas}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:admin}
     hikari:
       maximum-pool-size: 20
       minimum-idle: 5

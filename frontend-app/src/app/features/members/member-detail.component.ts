@@ -7,6 +7,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MemberApi } from '@core/services/member.api';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { CheckInApi, SubscriptionApi } from '@core/services/plan.api';
 import { NotificationApi, Notification, NotificationKind } from '@core/services/notification.api';
 import { Member, Subscription } from '@core/models/models';
@@ -16,7 +17,7 @@ import { BodyMetricsComponent } from '../metrics/body-metrics.component';
 @Component({
   selector: 'app-member-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, MatIconModule, MatProgressSpinnerModule, MatTabsModule, MatDialogModule, BodyMetricsComponent],
+  imports: [CommonModule, RouterLink, MatIconModule, MatProgressSpinnerModule, MatTabsModule, MatDialogModule, BodyMetricsComponent, TranslatePipe],
   template: `
     @if (loading()) {
       <div class="flex justify-center py-32"><mat-spinner diameter="40"></mat-spinner></div>
@@ -25,7 +26,7 @@ import { BodyMetricsComponent } from '../metrics/body-metrics.component';
 
         <a routerLink="/members" class="inline-flex items-center gap-2 text-sm font-mono uppercase tracking-widest text-[var(--text-muted)] hover:text-[var(--accent)] mb-6">
           <mat-icon class="text-base">arrow_back</mat-icon>
-          <span>Roster</span>
+          <span>{{ 'nav.members' | t }}</span>
         </a>
 
         <!-- Hero -->
@@ -54,13 +55,13 @@ import { BodyMetricsComponent } from '../metrics/body-metrics.component';
           <div class="flex gap-3 mt-6 relative z-10">
             <button class="btn btn-primary flex items-center gap-2" (click)="checkIn()">
               <mat-icon>login</mat-icon>
-              <span>Check In</span>
+              <span>{{ 'member_detail.check_in' | t }}</span>
             </button>
             <button class="btn flex items-center gap-2"
                     style="background: var(--success); color: var(--text)"
                     (click)="sendSms()" [disabled]="!m.phone">
               <mat-icon>sms</mat-icon>
-              <span>Send SMS</span>
+              <span>{{ "notifications.dialog.send_sms" | t }}</span>
             </button>
             <button class="btn" style="background: var(--border-strong); color: var(--bg-elevated)">
               <mat-icon>edit</mat-icon>
@@ -77,7 +78,7 @@ import { BodyMetricsComponent } from '../metrics/body-metrics.component';
                 <p class="text-xs font-mono uppercase tracking-widest text-[var(--text-muted)] mb-2">Personal</p>
                 <dl class="space-y-2 text-sm">
                   <div class="flex justify-between border-b border-[var(--border)] py-2">
-                    <dt class="text-[var(--text-muted)]">Date of birth</dt>
+                    <dt class="text-[var(--text-muted)]">{{ 'create_member.dob' | t }}</dt>
                     <dd class="font-mono">{{ m.dateOfBirth || '—' }}</dd>
                   </div>
                   <div class="flex justify-between border-b border-[var(--border)] py-2">
@@ -94,11 +95,11 @@ import { BodyMetricsComponent } from '../metrics/body-metrics.component';
                 <p class="text-xs font-mono uppercase tracking-widest text-[var(--text-muted)] mb-2">Emergency</p>
                 <dl class="space-y-2 text-sm">
                   <div class="flex justify-between border-b border-[var(--border)] py-2">
-                    <dt class="text-[var(--text-muted)]">Contact name</dt>
+                    <dt class="text-[var(--text-muted)]">{{ 'member_detail.contact_name' | t }}</dt>
                     <dd class="font-mono">{{ m.emergencyContactName || '—' }}</dd>
                   </div>
                   <div class="flex justify-between border-b border-[var(--border)] py-2">
-                    <dt class="text-[var(--text-muted)]">Contact phone</dt>
+                    <dt class="text-[var(--text-muted)]">{{ 'member_detail.contact_phone' | t }}</dt>
                     <dd class="font-mono">{{ m.emergencyContactPhone || '—' }}</dd>
                   </div>
                 </dl>
@@ -119,7 +120,7 @@ import { BodyMetricsComponent } from '../metrics/body-metrics.component';
               } @else {
                 <table class="data-table">
                   <thead>
-                    <tr><th>Status</th><th>Start</th><th>End</th><th>Auto-renew</th></tr>
+                    <tr><th>{{ "common.status" | t }}</th><th>{{ 'common.start_date' | t }}</th><th>{{ 'common.end_date' | t }}</th><th>{{ 'subscribe.auto_renew' | t }}</th></tr>
                   </thead>
                   <tbody>
                     @for (s of subscriptions(); track s.id) {

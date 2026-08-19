@@ -11,6 +11,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TrainingApi, Trainer } from '@core/services/training.api';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { MemberApi } from '@core/services/member.api';
 import { Member } from '@core/models/models';
 
@@ -21,15 +22,14 @@ import { Member } from '@core/models/models';
     CommonModule, ReactiveFormsModule, MatDialogModule,
     MatFormFieldModule, MatInputModule, MatSelectModule,
     MatDatepickerModule, MatNativeDateModule,
-    MatIconModule, MatProgressSpinnerModule,
-  ],
+    MatIconModule, MatProgressSpinnerModule, TranslatePipe],
   template: `
-    <h2 mat-dialog-title>Book PT session</h2>
+    <h2 mat-dialog-title>{{ "training.dialog.book_session" | t }}</h2>
 <form [formGroup]="form" (ngSubmit)="submit()">
         <mat-dialog-content>
 
       <mat-form-field appearance="outline">
-        <mat-label>Member</mat-label>
+        <mat-label>{{ "common.member" | t }}</mat-label>
         <mat-select formControlName="memberId" required>
           @for (m of members(); track m.id) {
             <mat-option [value]="m.id">
@@ -41,14 +41,14 @@ import { Member } from '@core/models/models';
 
       <div class="dlg-grid">
         <mat-form-field appearance="outline">
-          <mat-label>Date</mat-label>
+          <mat-label>{{ "common.date" | t }}</mat-label>
           <input matInput [matDatepicker]="dp" formControlName="date" required>
           <mat-datepicker-toggle matIconSuffix [for]="dp"></mat-datepicker-toggle>
           <mat-datepicker #dp></mat-datepicker>
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Time</mat-label>
+          <mat-label>{{ "common.time" | t }}</mat-label>
           <input matInput type="time" formControlName="time" required>
         </mat-form-field>
       </div>
@@ -66,7 +66,7 @@ import { Member } from '@core/models/models';
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Price</mat-label>
+          <mat-label>{{ "plans.dialog.price" | t }}</mat-label>
           <input matInput type="number" formControlName="price" required>
           <span matTextSuffix>MAD</span>
         </mat-form-field>
@@ -78,10 +78,10 @@ import { Member } from '@core/models/models';
       </mat-form-field>
         </mat-dialog-content>
           <mat-dialog-actions align="end">
-      <button type="button" mat-dialog-close class="btn">Cancel</button>
+      <button type="button" mat-dialog-close class="btn">{{ "common.cancel" | t }}</button>
       <button type="button" class="btn btn-primary" (click)="submit()" [disabled]="form.invalid || saving()">
         @if (saving()) { <mat-spinner diameter="14"></mat-spinner> }
-        <span>Book session</span>
+        <span>{{ "training.book_session" | t }}</span>
       </button>
     </mat-dialog-actions>
     </form>
@@ -97,16 +97,6 @@ import { Member } from '@core/models/models';
     }
     .head-icon mat-icon { font-size: 18px; height: 18px; width: 18px; }
     .dlg-sub { font-size: 12px; color: var(--text-muted); margin: 2px 0 0; }
-    .dlg-footer {
-      display: flex; justify-content: flex-end; gap: 8px;
-      padding: 14px 22px;
-      border-top: 1px solid var(--border);
-      background: var(--bg-elevated);
-      flex-shrink: 0;
-    }
-    @media (max-width: 600px) {
-      .dlg-footer .btn { flex: 1; justify-content: center; }
-    }
   `],
 })
 export class BookSessionDialog implements OnInit {
